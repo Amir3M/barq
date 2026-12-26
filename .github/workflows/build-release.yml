@@ -1,0 +1,61 @@
+name: Build and release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build Android APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon
+
+      - name: Prepare release assets
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/barq-android.apk
+          cp ios/README.md dist/barq-iphone-shortcut-guide.md
+          cd dist && sha256sum barq-android.apk > barq-android.apk.sha256
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.version || github.ref_name }}
+          name: برق‌یاب مازندران ${{ github.event.inputs.version || github.ref_name }}
+          body: |
+            ## دانلود
+
+            - **اندروید:** فایل `barq-android.apk` را دانلود و نصب کنید (در صورت پرسش، اجازه نصب از این منبع را بدهید).
+            - **آیفون:** راهنمای میان‌بُر در فایل `barq-iphone-shortcut-guide.md` است؛ اپ Shortcuts خود آیفون برنامه خاموشی فردا را هر شب ساعت ۲۱ و ۲۲ اعلان می‌دهد.
+
+            منبع داده: سامانه رسمی شرکت توزیع نیروی برق مازندران (khamooshi.maztozi.ir).
+            ساعت پایان خاموشی تقریبی و بر اساس نمایش سامانه (شروع + ۲ ساعت) است.
+          files: |
+            dist/barq-android.apk
+            dist/barq-android.apk.sha256
+            dist/barq-iphone-shortcut-guide.md
