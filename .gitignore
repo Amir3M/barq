@@ -1,0 +1,6 @@
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
+android/.gradle/
+android/app/build/
+android/build/
+dist/
