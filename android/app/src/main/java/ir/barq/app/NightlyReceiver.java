@@ -21,13 +21,12 @@ import java.util.TimeZone;
 import java.util.TreeSet;
 
 /**
- * Background outage checks (Asia/Tehran):
- *  - nightly (enabled hours, default 21/22/23): fetch tomorrow's outages,
- *    notify once per distinct result that night — later checks only
- *    notify again if the schedule appeared or changed;
- *  - morning (06:30): fetch today's outages to arm pre-outage alerts.
- * Both merge fetched start times into the stored schedule and re-arm
- * the 30/2-minute pre-outage alarms.
+ * Nightly background check (enabled hours, default 21/22/23 Asia/Tehran) —
+ * the only background update (no morning fetch): fetches today+tomorrow's
+ * outages, stores them as native cache JSON for the UI to merge on open,
+ * merges start times into the stored schedule (arming the 30/2-minute
+ * pre-outage alerts from that data) and notifies once per distinct
+ * tomorrow-result that night.
  */
 public class NightlyReceiver extends BroadcastReceiver {
     static final String PREFS = Prefs.NAME;
@@ -38,12 +37,10 @@ public class NightlyReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         Scheduler.scheduleAll(context);
-        final String mode = intent != null
-                ? intent.getStringExtra(Scheduler.EXTRA_MODE) : null;
         final PendingResult pending = goAsync();
         new Thread(() -> {
             try {
-                run(context, Scheduler.MODE_MORNING.equals(mode));
+                run(context);
             } catch (Exception ignored) {
                 // Silent: the next scheduled check retries.
             } finally {
@@ -52,14 +49,16 @@ public class NightlyReceiver extends BroadcastReceiver {
         }).start();
     }
 
-    private void run(Context ctx, boolean morning) throws Exception {
+    private void run(Context ctx) throws Exception {
         JSONArray locs = Prefs.locations(ctx);
         if (locs.length() == 0) return;
 
-        int dayOffset = morning ? 0 : 1;
-        String date = jalaliDatePlus(dayOffset);
+        String today = jalaliDatePlus(0);
+        String tomorrow = jalaliDatePlus(1);
         StringBuilder body = new StringBuilder();
         Map<String, JSONObject> merged = scheduleById(ctx);
+        JSONObject cacheEntries = new JSONObject();
+        long fetchedAt = System.currentTimeMillis();
         boolean anySuccess = false;
 
         for (int i = 0; i < locs.length(); i++) {
@@ -70,8 +69,8 @@ public class NightlyReceiver extends BroadcastReceiver {
             String id = loc.optString("id", name);
             if (pgds.isEmpty() || "null".equals(pgds)) continue;
             JSONObject req = new JSONObject();
-            req.put("fromDate", date);
-            req.put("toDate", date);
+            req.put("fromDate", today);
+            req.put("toDate", tomorrow);
             req.put("city", -1);
             req.put("pgds", pgds);
             Api.Result res;
@@ -86,24 +85,52 @@ public class NightlyReceiver extends BroadcastReceiver {
             anySuccess = true;
 
             List<Long> starts = new ArrayList<>();
-            StringBuilder times = new StringBuilder();
+            JSONArray cacheList = new JSONArray();
+            StringBuilder tomorrowTimes = new StringBuilder();
+            int tomorrowCount = 0;
             for (int j = 0; j < list.length(); j++) {
                 JSONObject o = list.optJSONObject(j);
                 if (o == null) continue;
-                String time = o.optString("outage_time", "");
+                String date = o.optString("outage_date", "").trim();
+                String time = o.optString("outage_time", "").trim();
+                if (date.isEmpty()) continue;
+                int dayOffset = tomorrow.equals(date) ? 1 : 0;
                 long start = startEpoch(dayOffset, time);
                 if (start > 0) starts.add(start);
-                if (times.length() > 0) times.append("، ");
-                times.append(faNum(time));
+                JSONObject entry = new JSONObject();
+                entry.put("date", date);
+                entry.put("time", time);
+                entry.put("planned", o.optBoolean("is_planned", false));
+                entry.put("warm", o.optBoolean("is_warm_line", false));
+                entry.put("address", o.optString("address", "")
+                        .replaceAll("[\\t\\r\\n]+", " ")
+                        .replaceAll("\\s+", " ").trim());
+                entry.put("reason", o.optString("reason_outage", "").trim());
+                entry.put("number", o.isNull("outage_number") ? ""
+                        : String.valueOf(o.opt("outage_number")));
+                cacheList.put(entry);
+                if (dayOffset == 1) {
+                    tomorrowCount++;
+                    if (tomorrowTimes.length() > 0) tomorrowTimes.append("، ");
+                    tomorrowTimes.append(faNum(time));
+                }
             }
-            mergeStarts(merged, id, name, starts, dayOffset);
+            mergeStarts(merged, id, name, starts);
 
-            // Fetch/arm for every location; notify only nightly-on ones.
+            JSONObject cacheEntry = new JSONObject();
+            cacheEntry.put("fetchedAt", fetchedAt);
+            cacheEntry.put("jalali", today);
+            cacheEntry.put("today", today);
+            cacheEntry.put("tomorrow", tomorrow);
+            cacheEntry.put("list", cacheList);
+            cacheEntries.put(id, cacheEntry);
+
+            // Fetch/cache for every location; notify only nightly-on ones.
             if (!Prefs.notifyOn(loc, "nightly")) continue;
             if (body.length() > 0) body.append('\n');
             body.append(name).append(": ");
-            body.append(list.length() == 0
-                    ? "بدون خاموشی ثبت‌شده" : "خاموشی ساعت " + times);
+            body.append(tomorrowCount == 0
+                    ? "بدون خاموشی ثبت‌شده" : "خاموشی ساعت " + tomorrowTimes);
         }
 
         if (!anySuccess) return;
@@ -114,13 +141,20 @@ public class NightlyReceiver extends BroadcastReceiver {
         }
         merged.keySet().retainAll(alive);
         Prefs.saveSchedule(ctx, new JSONArray(merged.values()));
+        // Native cache the UI merges on open (newer-than-local wins), so
+        // opening the app needs no entry fetch.
+        JSONObject nativeCache = new JSONObject();
+        nativeCache.put("fetchedAt", fetchedAt);
+        nativeCache.put("entries", cacheEntries);
+        Prefs.of(ctx).edit()
+                .putString(Prefs.KEY_NATIVE_CACHE, nativeCache.toString()).apply();
         Scheduler.scheduleAll(ctx);
 
-        if (morning || body.length() == 0) return;
+        if (body.length() == 0) return;
         // One notification per distinct tomorrow-result per night: the
         // 21:00 check reports, 22:00/23:00 stay silent unless the
         // schedule was published or changed in the meantime.
-        String key = date + "|" + body.toString().hashCode();
+        String key = tomorrow + "|" + body.toString().hashCode();
         String last = Prefs.of(ctx).getString(Prefs.KEY_LAST_NIGHTLY, "");
         if (key.equals(last)) return;
         Prefs.of(ctx).edit().putString(Prefs.KEY_LAST_NIGHTLY, key).apply();
@@ -153,8 +187,7 @@ public class NightlyReceiver extends BroadcastReceiver {
     }
 
     private void mergeStarts(Map<String, JSONObject> merged, String id,
-                             String name, List<Long> starts,
-                             int dayOffset) throws Exception {
+                             String name, List<Long> starts) throws Exception {
         JSONObject entry = merged.get(id);
         TreeSet<Long> all = new TreeSet<>();
         if (entry != null) {
@@ -168,16 +201,15 @@ public class NightlyReceiver extends BroadcastReceiver {
             merged.put(id, entry);
         }
         entry.put("name", name);
-        // The fresh fetch replaces that day's starts, so an outage the
-        // site removed does not keep a stale pre-outage alarm.
+        // The fresh fetch replaces today+tomorrow's starts, so an outage
+        // the site removed does not keep a stale pre-outage alarm.
         Calendar day = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran"));
-        day.add(Calendar.DAY_OF_YEAR, dayOffset);
         day.set(Calendar.HOUR_OF_DAY, 0);
         day.set(Calendar.MINUTE, 0);
         day.set(Calendar.SECOND, 0);
         day.set(Calendar.MILLISECOND, 0);
         long from = day.getTimeInMillis();
-        long to = from + 24 * 3600_000L;
+        long to = from + 2 * 24 * 3600_000L;
         all.removeIf(start -> start >= from && start < to);
         all.addAll(starts);
         long cutoff = System.currentTimeMillis() - 2 * 3600_000L;
