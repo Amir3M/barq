@@ -1,1 +1,20 @@
-{"background_color": "#0b2a5b", "description": "برنامه خاموشی برق موقعیت‌های مورد علاقه‌ات در استان مازندران", "dir": "rtl", "display": "standalone", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}], "lang": "fa", "name": "برق‌یاب مازندران — برنامه خاموشی", "scope": "./", "short_name": "برق‌یاب", "start_url": "./index.html", "theme_color": "#0b2a5b"}
+{
+  "background_color": "#101114",
+  "description": "برنامه خاموشی برق موقعیت‌های منتخب شما در استان مازندران",
+  "dir": "rtl",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "fa",
+  "name": "OFFSOO — پیش از تاریکی، باخبر شو",
+  "scope": "./",
+  "short_name": "OFFSOO",
+  "start_url": "./index.html",
+  "theme_color": "#101114"
+}
