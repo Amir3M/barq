@@ -26,6 +26,7 @@ final class Scheduler {
     static final String MODE_NIGHTLY = "nightly";
     static final String MODE_MORNING = "morning";
     static final String EXTRA_NAME = "name";
+    static final String EXTRA_ID = "id";
     static final String EXTRA_START_MS = "start_ms";
     static final String EXTRA_MINUTES_BEFORE = "minutes_before";
 
@@ -37,9 +38,11 @@ final class Scheduler {
         if (am == null) return;
 
         // Nightly tomorrow-checks at the enabled hours; cancel the rest.
+        // Always armed: per-location "nightly" toggles decide who is
+        // notified, and the fetch also arms tomorrow's pre-outage alerts.
         for (int hour = 0; hour < 24; hour++) {
             PendingIntent pi = checkIntent(ctx, MODE_NIGHTLY, hour);
-            if (s.nightly && s.hours.contains(hour)) {
+            if (s.hours.contains(hour)) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,
                         nextTehran(hour, 0), pi);
             } else {
@@ -50,7 +53,7 @@ final class Scheduler {
         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,
                 nextTehran(6, 30), checkIntent(ctx, MODE_MORNING, 6));
 
-        schedulePreOutage(ctx, am, s);
+        schedulePreOutage(ctx, am);
     }
 
     private static PendingIntent checkIntent(Context ctx, String mode, int hour) {
@@ -74,8 +77,7 @@ final class Scheduler {
         return cal.getTimeInMillis();
     }
 
-    private static void schedulePreOutage(Context ctx, AlarmManager am,
-                                          Prefs.Settings s) {
+    private static void schedulePreOutage(Context ctx, AlarmManager am) {
         // Cancel whatever was armed last time so removed/changed outages
         // and disabled toggles do not leave stale alarms behind.
         try {
@@ -103,11 +105,16 @@ final class Scheduler {
             String name = entry.optString("name", "موقعیت");
             JSONArray starts = entry.optJSONArray("starts");
             if (starts == null) continue;
+            JSONObject loc = Prefs.locationById(ctx, id, name);
+            if (loc == null) continue; // Location deleted: no alerts.
+            boolean pre30 = Prefs.notifyOn(loc, "pre30");
+            boolean pre2 = Prefs.notifyOn(loc, "pre2");
+            if (!pre30 && !pre2) continue;
             for (int j = 0; j < starts.length(); j++) {
                 long start = starts.optLong(j, 0);
                 if (start <= now) continue;
-                if (s.pre30) arm(ctx, am, codes, id, name, start, 30, now);
-                if (s.pre2) arm(ctx, am, codes, id, name, start, 2, now);
+                if (pre30) arm(ctx, am, codes, id, name, start, 30, now);
+                if (pre2) arm(ctx, am, codes, id, name, start, 2, now);
             }
         }
         Prefs.of(ctx).edit()
@@ -122,6 +129,7 @@ final class Scheduler {
         int code = 1_000_000 + Math.abs(
                 (id + "|" + startMs + "|" + minutesBefore).hashCode() % 1_000_000_000);
         Intent intent = new Intent(ctx, PreOutageReceiver.class);
+        intent.putExtra(EXTRA_ID, id);
         intent.putExtra(EXTRA_NAME, name);
         intent.putExtra(EXTRA_START_MS, startMs);
         intent.putExtra(EXTRA_MINUTES_BEFORE, minutesBefore);
