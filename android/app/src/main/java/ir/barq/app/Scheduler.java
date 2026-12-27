@@ -15,9 +15,10 @@ import java.util.TimeZone;
 /**
  * Arms every background alarm from the mirrored settings + schedule:
  *  - nightly checks at the enabled hours (default 21/22/23 Asia/Tehran)
- *    fetching tomorrow's outages,
- *  - a 06:30 Tehran morning check fetching today's outages,
- *  - pre-outage alerts 30 and 2 minutes before each known outage start.
+ *    fetching today+tomorrow's outages into the native cache (the only
+ *    background update; there is no morning fetch),
+ *  - pre-outage alerts 30 and 2 minutes before each known outage start,
+ *    armed from that nightly-cached data.
  * Safe to call repeatedly (app start, boot, settings change, receivers):
  * previously armed pre-outage alarms are cancelled and re-armed.
  */
@@ -49,9 +50,9 @@ final class Scheduler {
                 am.cancel(pi);
             }
         }
-        // Morning today-check (arms the day's pre-outage alerts).
-        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,
-                nextTehran(6, 30), checkIntent(ctx, MODE_MORNING, 6));
+        // No morning fetch (updates happen from 21:00 onward only);
+        // cancel the legacy 06:30 alarm armed by older versions.
+        am.cancel(checkIntent(ctx, MODE_MORNING, 6));
 
         schedulePreOutage(ctx, am);
     }
