@@ -2,28 +2,44 @@ package ir.barq.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import org.json.JSONObject;
 
+import java.util.ArrayDeque;
+import java.util.Queue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Hosts the BARQ web UI in a WebView. API calls are bridged to native
- * HTTP (window.BarqNative.post) so the browser CORS policy does not apply.
+ * Hosts the BARQ web UI in a WebView.
+ *
+ * API calls are bridged to native code (window.BarqNative.post). The primary
+ * route runs fetch() inside a hidden WebView loaded from the outage site's
+ * own origin, so requests look exactly like the site's own browser traffic
+ * (no CORS, same TLS/headers). A plain HttpURLConnection route
+ * (BarqNative.postNative) is kept as fallback.
  */
 public class MainActivity extends Activity {
     private WebView webView;
+    private WebView hiddenView;
+    private boolean hiddenReady = false;
+    private final Queue<String[]> pending = new ArrayDeque<>();
     private final ExecutorService io = Executors.newCachedThreadPool();
+    private final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,7 +57,22 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setGeolocationEnabled(true);
         s.setAllowFileAccess(true);
-        webView.setWebViewClient(new WebViewClient());
+        s.setSupportMultipleWindows(true);
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String url = request.getUrl().toString();
+                if (url.startsWith("http://") || url.startsWith("https://")) {
+                    // External links (e.g. the official outage site) open in
+                    // the user's browser instead of doing nothing.
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    } catch (Exception ignored) {}
+                    return true;
+                }
+                return false;
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onGeolocationPermissionsShowPrompt(
@@ -53,6 +84,26 @@ public class MainActivity extends Activity {
                             Manifest.permission.ACCESS_COARSE_LOCATION}, 2);
                 }
                 callback.invoke(origin, true, false);
+            }
+
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog,
+                                          boolean isUserGesture, android.os.Message resultMsg) {
+                WebView tmp = new WebView(MainActivity.this);
+                tmp.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+                        try {
+                            startActivity(new Intent(Intent.ACTION_VIEW, req.getUrl()));
+                        } catch (Exception ignored) {}
+                        return true;
+                    }
+                });
+                WebView.WebViewTransport transport =
+                        (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(tmp);
+                resultMsg.sendToTarget();
+                return true;
             }
         });
         webView.addJavascriptInterface(new Bridge(), "BarqNative");
@@ -68,29 +119,76 @@ public class MainActivity extends Activity {
         else super.onBackPressed();
     }
 
+    /** Lazily creates the hidden same-origin WebView used for API calls. */
+    private void ensureHidden() {
+        if (hiddenView != null) return;
+        hiddenView = new WebView(this);
+        WebSettings s = hiddenView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        hiddenView.addJavascriptInterface(new Bridge(), "BarqNative");
+        hiddenView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (!hiddenReady) {
+                    hiddenReady = true;
+                    String[] req;
+                    while ((req = pending.poll()) != null) runHidden(req[0], req[1], req[2]);
+                }
+            }
+        });
+        hiddenView.loadUrl("https://khamooshi.maztozi.ir/");
+    }
+
+    private void runHidden(String url, String json, String callbackId) {
+        String script = "(function(){"
+                + "fetch(" + JSONObject.quote(url) + ",{method:'POST',"
+                + "headers:{'Content-Type':'application/json','Accept':'application/json'},"
+                + "body:" + JSONObject.quote(json) + "})"
+                + ".then(function(r){return r.text().then(function(t){"
+                + "BarqNative.result(" + JSONObject.quote(callbackId) + ",true,r.status,t);});})"
+                + ".catch(function(e){BarqNative.result(" + JSONObject.quote(callbackId)
+                + ",false,0,String(e));});"
+                + "})()";
+        hiddenView.evaluateJavascript(script, null);
+    }
+
+    private void deliver(String callbackId, boolean ok, int status, String body) {
+        String js = "window.__barqNativeCallback("
+                + JSONObject.quote(callbackId) + "," + ok + "," + status + ","
+                + JSONObject.quote(body) + ")";
+        ui.post(() -> webView.evaluateJavascript(js, null));
+    }
+
     private final class Bridge {
-        /** Called from JS: BarqNative.post(url, jsonBody, callbackId) */
+        /** Primary route: same-origin fetch inside the hidden WebView. */
         @JavascriptInterface
         public void post(String url, String json, String callbackId) {
+            ui.post(() -> {
+                ensureHidden();
+                if (hiddenReady) runHidden(url, json, callbackId);
+                else pending.add(new String[]{url, json, callbackId});
+            });
+        }
+
+        /** Fallback route: plain native HTTP. */
+        @JavascriptInterface
+        public void postNative(String url, String json, String callbackId) {
             io.execute(() -> {
-                boolean ok;
-                int status;
-                String body;
                 try {
                     Api.Result r = Api.post(url, json);
-                    ok = true;
-                    status = r.status;
-                    body = r.body;
+                    deliver(callbackId, true, r.status, r.body);
                 } catch (Exception e) {
-                    ok = false;
-                    status = 0;
-                    body = "";
+                    deliver(callbackId, false, 0,
+                            e.getClass().getSimpleName() + ": " + e.getMessage());
                 }
-                String js = "window.__barqNativeCallback("
-                        + JSONObject.quote(callbackId) + "," + ok + "," + status + ","
-                        + JSONObject.quote(body) + ")";
-                runOnUiThread(() -> webView.evaluateJavascript(js, null));
             });
+        }
+
+        /** Called from the hidden WebView with the fetch outcome. */
+        @JavascriptInterface
+        public void result(String callbackId, boolean ok, int status, String body) {
+            deliver(callbackId, ok, status, body);
         }
 
         /** Mirrors saved locations for the nightly background check. */
@@ -104,7 +202,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void notify(String title, String body) {
-            runOnUiThread(() -> NightlyReceiver.notify(MainActivity.this, body));
+            ui.post(() -> NightlyReceiver.notify(MainActivity.this, body));
         }
     }
 }
