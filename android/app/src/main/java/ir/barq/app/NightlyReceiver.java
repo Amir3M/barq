@@ -6,80 +6,204 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Build;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.TimeZone;
+import java.util.TreeSet;
 
 /**
- * Nightly check: fetches tomorrow's outages for every saved location
- * (mirrored from the WebView into SharedPreferences) and posts one
- * summary notification. Reschedules itself for the next night.
+ * Background outage checks (Asia/Tehran):
+ *  - nightly (enabled hours, default 21/22/23): fetch tomorrow's outages,
+ *    notify once per distinct result that night — later checks only
+ *    notify again if the schedule appeared or changed;
+ *  - morning (06:30): fetch today's outages to arm pre-outage alerts.
+ * Both merge fetched start times into the stored schedule and re-arm
+ * the 30/2-minute pre-outage alarms.
  */
 public class NightlyReceiver extends BroadcastReceiver {
-    static final String PREFS = "barq";
-    static final String KEY_LOCATIONS = "locations";
-    private static final String CHANNEL = "barq-nightly";
+    static final String PREFS = Prefs.NAME;
+    static final String KEY_LOCATIONS = Prefs.KEY_LOCATIONS;
+    static final String CHANNEL = "barq-nightly";
+    static final String CHANNEL_ALERTS = "barq-alerts";
 
     @Override
     public void onReceive(Context context, Intent intent) {
         Scheduler.scheduleAll(context);
+        final String mode = intent != null
+                ? intent.getStringExtra(Scheduler.EXTRA_MODE) : null;
         final PendingResult pending = goAsync();
         new Thread(() -> {
             try {
-                run(context);
+                run(context, Scheduler.MODE_MORNING.equals(mode));
             } catch (Exception ignored) {
-                // Silent: the next scheduled check (22:00 or tomorrow) retries.
+                // Silent: the next scheduled check retries.
             } finally {
                 pending.finish();
             }
         }).start();
     }
 
-    private void run(Context ctx) throws Exception {
-        SharedPreferences prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        JSONArray locs = new JSONArray(prefs.getString(KEY_LOCATIONS, "[]"));
+    private void run(Context ctx, boolean morning) throws Exception {
+        Prefs.Settings settings = Prefs.settings(ctx);
+        if (!morning && !settings.nightly) return;
+        JSONArray locs = Prefs.locations(ctx);
         if (locs.length() == 0) return;
 
-        String tomorrow = jalaliTomorrow();
+        int dayOffset = morning ? 0 : 1;
+        String date = jalaliDatePlus(dayOffset);
         StringBuilder body = new StringBuilder();
+        Map<String, JSONObject> merged = scheduleById(ctx);
+        boolean anySuccess = false;
+
         for (int i = 0; i < locs.length(); i++) {
             JSONObject loc = locs.optJSONObject(i);
             if (loc == null) continue;
             String pgds = loc.optString("pgds", "");
             String name = loc.optString("name", "موقعیت");
+            String id = loc.optString("id", name);
             if (pgds.isEmpty() || "null".equals(pgds)) continue;
             JSONObject req = new JSONObject();
-            req.put("fromDate", tomorrow);
-            req.put("toDate", tomorrow);
+            req.put("fromDate", date);
+            req.put("toDate", date);
             req.put("city", -1);
             req.put("pgds", pgds);
-            Api.Result res = Api.post(ctx, Api.BASE + "/outages", req.toString());
+            Api.Result res;
+            try {
+                res = Api.post(ctx, Api.BASE + "/outages", req.toString());
+            } catch (Exception e) {
+                continue; // Network failure is never "no outage".
+            }
             if (res.status < 200 || res.status >= 300) continue;
             JSONArray list = new JSONObject(res.body).optJSONArray("outageList");
+            if (list == null) continue;
+            anySuccess = true;
+
+            List<Long> starts = new ArrayList<>();
+            StringBuilder times = new StringBuilder();
+            for (int j = 0; j < list.length(); j++) {
+                JSONObject o = list.optJSONObject(j);
+                if (o == null) continue;
+                String time = o.optString("outage_time", "");
+                long start = startEpoch(dayOffset, time);
+                if (start > 0) starts.add(start);
+                if (times.length() > 0) times.append("، ");
+                times.append(faNum(time));
+            }
+            mergeStarts(merged, id, name, starts, dayOffset);
+
             if (body.length() > 0) body.append('\n');
             body.append(name).append(": ");
-            if (list == null || list.length() == 0) {
-                body.append("بدون خاموشی ثبت‌شده");
-            } else {
-                body.append("خاموشی ساعت ");
-                for (int j = 0; j < list.length(); j++) {
-                    if (j > 0) body.append("، ");
-                    body.append(faNum(list.getJSONObject(j).optString("outage_time", "")));
-                }
-            }
+            body.append(list.length() == 0
+                    ? "بدون خاموشی ثبت‌شده" : "خاموشی ساعت " + times);
         }
-        if (body.length() > 0) notify(ctx, body.toString());
+
+        if (!anySuccess) return;
+        Prefs.saveSchedule(ctx, new JSONArray(merged.values()));
+        Scheduler.scheduleAll(ctx);
+
+        if (morning || body.length() == 0) return;
+        // One notification per distinct tomorrow-result per night: the
+        // 21:00 check reports, 22:00/23:00 stay silent unless the
+        // schedule was published or changed in the meantime.
+        String key = date + "|" + body.toString().hashCode();
+        String last = Prefs.of(ctx).getString(Prefs.KEY_LAST_NIGHTLY, "");
+        if (key.equals(last)) return;
+        Prefs.of(ctx).edit().putString(Prefs.KEY_LAST_NIGHTLY, key).apply();
+        notify(ctx, body.toString());
     }
 
-    private String jalaliTomorrow() {
+    /** Existing stored schedule as id -> entry, past starts pruned. */
+    private Map<String, JSONObject> scheduleById(Context ctx) throws Exception {
+        Map<String, JSONObject> map = new LinkedHashMap<>();
+        long cutoff = System.currentTimeMillis() - 2 * 3600_000L;
+        JSONArray schedule = Prefs.schedule(ctx);
+        for (int i = 0; i < schedule.length(); i++) {
+            JSONObject entry = schedule.optJSONObject(i);
+            if (entry == null) continue;
+            TreeSet<Long> starts = new TreeSet<>();
+            JSONArray raw = entry.optJSONArray("starts");
+            if (raw != null) {
+                for (int j = 0; j < raw.length(); j++) {
+                    long start = raw.optLong(j, 0);
+                    if (start > cutoff) starts.add(start);
+                }
+            }
+            JSONObject copy = new JSONObject();
+            copy.put("id", entry.optString("id", ""));
+            copy.put("name", entry.optString("name", "موقعیت"));
+            copy.put("starts", new JSONArray(starts));
+            map.put(copy.optString("id"), copy);
+        }
+        return map;
+    }
+
+    private void mergeStarts(Map<String, JSONObject> merged, String id,
+                             String name, List<Long> starts,
+                             int dayOffset) throws Exception {
+        JSONObject entry = merged.get(id);
+        TreeSet<Long> all = new TreeSet<>();
+        if (entry != null) {
+            JSONArray raw = entry.optJSONArray("starts");
+            if (raw != null) {
+                for (int i = 0; i < raw.length(); i++) all.add(raw.optLong(i, 0));
+            }
+        } else {
+            entry = new JSONObject();
+            entry.put("id", id);
+            merged.put(id, entry);
+        }
+        entry.put("name", name);
+        // The fresh fetch replaces that day's starts, so an outage the
+        // site removed does not keep a stale pre-outage alarm.
+        Calendar day = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran"));
+        day.add(Calendar.DAY_OF_YEAR, dayOffset);
+        day.set(Calendar.HOUR_OF_DAY, 0);
+        day.set(Calendar.MINUTE, 0);
+        day.set(Calendar.SECOND, 0);
+        day.set(Calendar.MILLISECOND, 0);
+        long from = day.getTimeInMillis();
+        long to = from + 24 * 3600_000L;
+        all.removeIf(start -> start >= from && start < to);
+        all.addAll(starts);
+        long cutoff = System.currentTimeMillis() - 2 * 3600_000L;
+        all.removeIf(start -> start <= cutoff);
+        entry.put("starts", new JSONArray(all));
+    }
+
+    /** Epoch millis of an outage start "HH:MM" Tehran time, dayOffset days ahead. */
+    static long startEpoch(int dayOffset, String time) {
+        if (time == null) return 0;
+        String latin = time.replaceAll("[^0-9:]", "");
+        String[] parts = latin.split(":");
+        if (parts.length < 2) return 0;
+        try {
+            int hh = Integer.parseInt(parts[0]);
+            int mm = Integer.parseInt(parts[1]);
+            if (hh > 23 || mm > 59) return 0;
+            Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran"));
+            cal.add(Calendar.DAY_OF_YEAR, dayOffset);
+            cal.set(Calendar.HOUR_OF_DAY, hh);
+            cal.set(Calendar.MINUTE, mm);
+            cal.set(Calendar.SECOND, 0);
+            cal.set(Calendar.MILLISECOND, 0);
+            return cal.getTimeInMillis();
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    static String jalaliDatePlus(int dayOffset) {
         Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran"));
-        cal.add(Calendar.DAY_OF_YEAR, 1);
+        cal.add(Calendar.DAY_OF_YEAR, dayOffset);
         int[] j = gregorianToJalali(
                 cal.get(Calendar.YEAR),
                 cal.get(Calendar.MONTH) + 1,
@@ -105,7 +229,7 @@ public class NightlyReceiver extends BroadcastReceiver {
         return new int[]{jy, jm, jd};
     }
 
-    private String faNum(String s) {
+    static String faNum(String s) {
         StringBuilder sb = new StringBuilder();
         for (char c : s.toCharArray()) {
             sb.append(c >= '0' && c <= '9' ? (char) ('۰' + (c - '0')) : c);
@@ -114,25 +238,32 @@ public class NightlyReceiver extends BroadcastReceiver {
     }
 
     static void notify(Context ctx, String body) {
+        notify(ctx, "⚡ برنامه خاموشی فردا", body, 1,
+                CHANNEL, NotificationManager.IMPORTANCE_DEFAULT);
+    }
+
+    static void notify(Context ctx, String title, String body, int id,
+                       String channel, int importance) {
         NotificationManager nm =
                 (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            nm.createNotificationChannel(new NotificationChannel(
-                    CHANNEL, "برنامه خاموشی", NotificationManager.IMPORTANCE_DEFAULT));
+            nm.createNotificationChannel(new NotificationChannel(channel,
+                    CHANNEL_ALERTS.equals(channel) ? "هشدار قبل از خاموشی" : "برنامه خاموشی",
+                    importance));
         }
         Intent open = new Intent(ctx, MainActivity.class);
         PendingIntent pi = PendingIntent.getActivity(ctx, 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         android.app.Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                ? new android.app.Notification.Builder(ctx, CHANNEL)
+                ? new android.app.Notification.Builder(ctx, channel)
                 : new android.app.Notification.Builder(ctx);
         b.setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("⚡ برنامه خاموشی فردا")
+                .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new android.app.Notification.BigTextStyle().bigText(body))
                 .setContentIntent(pi)
                 .setAutoCancel(true);
-        nm.notify(1, b.build());
+        nm.notify(id, b.build());
     }
 }
