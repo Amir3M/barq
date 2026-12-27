@@ -470,6 +470,115 @@ function persistSchedule() {
   mirrorNative();
 }
 
+/* ---------- offline cache + fetch policy ----------
+   No auto-refresh on entry: cached data renders immediately and works
+   offline. Auto-fetch only (a) when a location has no cache yet, or
+   (b) in the nightly window (Tehran >= 21:00) when the cache was
+   fetched before today 21:00 Tehran. Manual refresh always fetches.
+   A failed fetch never clears cached data. */
+var CACHE_KEY = 'barq.cache.v1';
+var outageCache = {};
+try { outageCache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; }
+catch (e) { outageCache = {}; }
+function saveCache() {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(outageCache)); } catch (e) {}
+}
+function jalaliToGreg(jy, jm, jd) {
+  var jy2 = jy - 979, days = 365 * jy2 + Math.floor(jy2 / 33) * 8 +
+    Math.floor((jy2 % 33 + 3) / 4) + 78 + jd +
+    (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
+  var gy = 1600 + 400 * Math.floor(days / 146097);
+  days %= 146097;
+  if (days > 36524) {
+    gy += 100 * Math.floor(--days / 36524); days %= 36524;
+    if (days >= 365) days++;
+  }
+  gy += 4 * Math.floor(days / 1461); days %= 1461;
+  if (days > 365) { gy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+  var gd = days + 1;
+  var leap = (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0;
+  var gdm = [0, 31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  var gm = 1;
+  while (gm <= 12 && gd > gdm[gm]) { gd -= gdm[gm]; gm++; }
+  return { y: gy, m: gm, d: gd, dow: new Date(Date.UTC(gy, gm - 1, gd)).getUTCDay() };
+}
+function ttForDates(todayStr, tomorrowStr) {
+  function one(str) {
+    var m = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(str || '');
+    if (!m) return null;
+    var j = { y: +m[1], m: +m[2], d: +m[3] };
+    return { greg: jalaliToGreg(j.y, j.m, j.d), jalali: j };
+  }
+  var a = one(todayStr), b = one(tomorrowStr);
+  return (a && b) ? { today: a, tomorrow: b } : todayTomorrow();
+}
+function fetchedLabel(epoch) {
+  if (!epoch) return '';
+  var parts = {};
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric',
+    month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    hourCycle: 'h23' }).formatToParts(new Date(epoch))
+    .forEach(function (x) { parts[x.type] = x.value; });
+  var j = gregToJalali(+parts.year, +parts.month, +parts.day);
+  return faNum(j.d) + ' ' + JMONTHS[j.m - 1] + ' ساعت ' +
+    faNum(String(+parts.hour % 24).padStart(2, '0') + ':' + parts.minute);
+}
+function cacheEntryToState(entry) {
+  return { status: 'ok', changed: false, fetchedAt: entry.fetchedAt,
+    result: { list: entry.list || [], today: entry.today,
+              tomorrow: entry.tomorrow, tt: ttForDates(entry.today, entry.tomorrow) } };
+}
+function loadCacheIntoState() {
+  locations.forEach(function (loc) {
+    var entry = outageCache[loc.id];
+    if (entry && entry.list) state[loc.id] = cacheEntryToState(entry);
+  });
+}
+/* Merge the native nightly background cache (Android SharedPreferences /
+   desktop store) when it is newer than the local cache. */
+function mergeNativeCache() {
+  if (!window.BarqNative || !window.BarqNative.getNativeCache) return;
+  var raw;
+  try { raw = window.BarqNative.getNativeCache(); } catch (e) { return; }
+  if (!raw) return;
+  var native;
+  try { native = JSON.parse(raw); } catch (e) { return; }
+  var entries = (native && native.entries) || {};
+  var changed = false;
+  locations.forEach(function (loc) {
+    var entry = entries[loc.id];
+    if (!entry || !entry.list) return;
+    var local = outageCache[loc.id];
+    if (!local || (entry.fetchedAt || 0) > (local.fetchedAt || 0)) {
+      outageCache[loc.id] = entry;
+      state[loc.id] = cacheEntryToState(entry);
+      changed = true;
+    }
+  });
+  if (changed) { saveCache(); persistSchedule(); }
+}
+function storeCache(loc, result) {
+  outageCache[loc.id] = { fetchedAt: Date.now(), jalali: result.today,
+    today: result.today, tomorrow: result.tomorrow, list: result.list };
+  saveCache();
+}
+function clearCache(id) { delete outageCache[id]; saveCache(); }
+function today21TehranEpoch() {
+  var t = tehranNow();
+  return Date.UTC(t.y, t.m - 1, t.d, 21, 0) - (3 * 60 + 30) * 60000;
+}
+function needsAutoFetch(loc) {
+  var entry = outageCache[loc.id];
+  if (!entry || !entry.fetchedAt) return true;      /* first run / new location */
+  var t = tehranNow();
+  return t.hh >= 21 && entry.fetchedAt < today21TehranEpoch();
+}
+function autoFetchOnOpen() {
+  var due = locations.filter(needsAutoFetch);
+  if (!due.length) return;
+  Promise.all(due.map(function (l) { return refreshOne(l.id); }));
+}
+
 /* ---------- API ---------- */
 function apiPost(path, body) {
   /* Inside the Android app, requests go through native code (no CORS). */
@@ -677,7 +786,10 @@ function cardBody(loc) {
   } else {
     h += '<div class="state ok">در پاسخ سامانه، برای امروز و فردا خاموشی‌ای برای این موقعیت ثبت نشده است.</div>';
   }
-  if (st.at) h += '<div class="updated">آخرین بررسی: ' + esc(st.at) + ' به وقت تهران</div>';
+  if (st.fetchErr) h += '<div class="state err"><p>به‌روزرسانی ناموفق بود؛ داده ذخیره‌شده نمایش داده می‌شود. ' +
+    esc(errText(st.fetchErr)) + '</p><button class="retry" data-retry="' + loc.id + '">تلاش دوباره</button></div>';
+  if (st.fetchedAt) h += '<div class="updated">آخرین به‌روزرسانی: ' +
+    esc(fetchedLabel(st.fetchedAt)) + ' به وقت تهران</div>';
   return h;
 }
 function avatarInk(color) {
@@ -746,7 +858,7 @@ function render() {
       if (!loc) return;
       if (b.dataset.armed) {
         locations = locations.filter(function (l) { return l.id !== loc.id; });
-        delete state[loc.id]; save(); persistSchedule(); render(); toast('موقعیت «' + loc.name + '» حذف شد.');
+        delete state[loc.id]; clearCache(loc.id); save(); persistSchedule(); render(); toast('موقعیت «' + loc.name + '» حذف شد.');
       } else {
         b.dataset.armed = '1'; b.style.color = 'var(--err)'; b.style.borderColor = 'var(--err)';
         toast('برای حذف «' + loc.name + '» دوباره روی سطل بزن.');
@@ -776,12 +888,20 @@ function refreshOne(id, opts) {
     var snap = snapshotOf(result);
     var changed = !!(loc.lastSnapshot != null && loc.lastSnapshot !== snap);
     loc.lastSnapshot = snap; save();
-    state[id] = { status: 'ok', result: result, changed: changed, at: nowTehranLabel() };
+    storeCache(loc, result);
+    state[id] = { status: 'ok', result: result, changed: changed, fetchedAt: Date.now() };
     persistSchedule();
     render();
     return { loc: loc, result: result, changed: changed };
   }).catch(function (err) {
-    state[id] = { status: 'error', err: err, at: nowTehranLabel() };
+    var entry = outageCache[id];
+    if (entry && entry.list) {
+      /* Failed fetch never clears cached data. */
+      state[id] = cacheEntryToState(entry);
+      state[id].fetchErr = err;
+    } else {
+      state[id] = { status: 'error', err: err };
+    }
     render();
     return { loc: loc, error: err };
   });
@@ -1009,8 +1129,9 @@ document.getElementById('formSave').addEventListener('click', function () {
     var moved = Math.abs(loc.lat - formPoint.lat) > 1e-9 || Math.abs(loc.lng - formPoint.lng) > 1e-9;
     loc.name = name; loc.icon = selIcon; loc.color = selColor;
     loc.lat = formPoint.lat; loc.lng = formPoint.lng;
+    var feederChanged = !!feeder && feeder !== (loc.pgds || '');
     loc.pgds = feeder || (moved ? null : loc.pgds);
-    if (moved) loc.lastSnapshot = null;
+    if (moved || feederChanged) { loc.lastSnapshot = null; clearCache(loc.id); delete state[loc.id]; }
   } else {
     loc = {
       id: 'loc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
@@ -1173,10 +1294,13 @@ tickClock();
 setInterval(function () { tickClock(); updateCounts(); }, 30000);
 syncNotifyBtn();
 syncSettingsUi();
+loadCacheIntoState();
+mergeNativeCache();
 mirrorNative();
 render();
+persistSchedule();
 scheduleNightly();
-if (locations.length) refreshAll({ notify: false });
+autoFetchOnOpen();
 </script>
 
 <script>
