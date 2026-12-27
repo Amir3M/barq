@@ -10,7 +10,7 @@ import java.util.TimeZone;
 
 /**
  * Fires 30 / 2 minutes before a known outage start and posts the alert,
- * unless that alert was disabled in settings after the alarm was armed.
+ * unless that location's alert was disabled after the alarm was armed.
  */
 public class PreOutageReceiver extends BroadcastReceiver {
     @Override
@@ -18,12 +18,14 @@ public class PreOutageReceiver extends BroadcastReceiver {
         int minutes = intent.getIntExtra(Scheduler.EXTRA_MINUTES_BEFORE, 0);
         long startMs = intent.getLongExtra(Scheduler.EXTRA_START_MS, 0);
         String name = intent.getStringExtra(Scheduler.EXTRA_NAME);
+        String id = intent.getStringExtra(Scheduler.EXTRA_ID);
         if (name == null || name.isEmpty()) name = "موقعیت";
         if (minutes <= 0 || startMs <= 0) return;
 
-        Prefs.Settings s = Prefs.settings(context);
-        if (minutes == 30 && !s.pre30) return;
-        if (minutes == 2 && !s.pre2) return;
+        org.json.JSONObject loc = Prefs.locationById(context, id, name);
+        if (loc == null) return; // Location deleted after arming.
+        if (minutes == 30 && !Prefs.notifyOn(loc, "pre30")) return;
+        if (minutes == 2 && !Prefs.notifyOn(loc, "pre2")) return;
         // Stale alarm (outage already started a while ago): stay silent.
         if (System.currentTimeMillis() > startMs + 60_000L) return;
 
@@ -33,8 +35,8 @@ public class PreOutageReceiver extends BroadcastReceiver {
                 cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE)));
         String body = NightlyReceiver.faNum(String.valueOf(minutes))
                 + " دقیقه تا خاموشی " + name + " (ساعت " + time + ")";
-        int id = 100 + Math.abs((name + "|" + startMs + "|" + minutes).hashCode() % 100000);
-        NightlyReceiver.notify(context, "⚡ خاموشی نزدیک است", body, id,
+        int notifId = 100 + Math.abs((name + "|" + startMs + "|" + minutes).hashCode() % 100000);
+        NightlyReceiver.notify(context, "⚡ OFFSOO — خاموشی نزدیک است", body, notifId,
                 NightlyReceiver.CHANNEL_ALERTS,
                 android.app.NotificationManager.IMPORTANCE_HIGH);
     }
