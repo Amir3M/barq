@@ -114,6 +114,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // Re-arm alarms: exact-alarm permission or settings may have
+        // changed while the app was in the background.
+        Scheduler.scheduleAll(this);
+    }
+
+    @Override
     public void onBackPressed() {
         if (webView != null && webView.canGoBack()) webView.goBack();
         else super.onBackPressed();
@@ -209,10 +217,73 @@ public class MainActivity extends Activity {
         /** Mirrors saved locations for the nightly background check. */
         @JavascriptInterface
         public void saveLocations(String json) {
-            getSharedPreferences(NightlyReceiver.PREFS, MODE_PRIVATE)
+            getSharedPreferences(Prefs.NAME, MODE_PRIVATE)
                     .edit()
-                    .putString(NightlyReceiver.KEY_LOCATIONS, json)
+                    .putString(Prefs.KEY_LOCATIONS, json)
                     .apply();
+            Scheduler.scheduleAll(MainActivity.this);
+        }
+
+        /** Mirrors notification settings and re-arms every alarm. */
+        @JavascriptInterface
+        public void saveSettings(String json) {
+            getSharedPreferences(Prefs.NAME, MODE_PRIVATE)
+                    .edit()
+                    .putString(Prefs.KEY_SETTINGS, json)
+                    .apply();
+            Scheduler.scheduleAll(MainActivity.this);
+        }
+
+        /** Mirrors known outage start times for pre-outage alerts. */
+        @JavascriptInterface
+        public void saveSchedule(String json) {
+            getSharedPreferences(Prefs.NAME, MODE_PRIVATE)
+                    .edit()
+                    .putString(Prefs.KEY_SCHEDULE, json)
+                    .apply();
+            Scheduler.scheduleAll(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean notificationGranted() {
+            return Build.VERSION.SDK_INT < 33
+                    || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                            == PackageManager.PERMISSION_GRANTED;
+        }
+
+        /** Requests the notification permission; returns current grant. */
+        @JavascriptInterface
+        public boolean requestNotificationPermission() {
+            if (notificationGranted()) return true;
+            ui.post(() -> requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1));
+            return false;
+        }
+
+        @JavascriptInterface
+        public boolean exactAlarmGranted() {
+            android.app.AlarmManager am = (android.app.AlarmManager)
+                    getSystemService(ALARM_SERVICE);
+            return am != null && Scheduler.exactAllowed(am);
+        }
+
+        /** Opens the system exact-alarm settings page for this app. */
+        @JavascriptInterface
+        public void requestExactAlarm() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+            ui.post(() -> {
+                try {
+                    startActivity(new Intent(
+                            android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                            Uri.parse("package:" + getPackageName())));
+                } catch (Exception e) {
+                    try {
+                        startActivity(new Intent(
+                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (Exception ignored) {}
+                }
+            });
         }
 
         @JavascriptInterface
