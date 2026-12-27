@@ -25,7 +25,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Hosts the BARQ web UI in a WebView.
+ * Hosts the OFFSOO web UI in a WebView.
  *
  * API calls are bridged to native code (window.BarqNative.post). The primary
  * route runs fetch() inside a hidden WebView loaded from the outage site's
