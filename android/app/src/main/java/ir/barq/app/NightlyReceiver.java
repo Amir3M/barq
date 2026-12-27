@@ -59,7 +59,7 @@ public class NightlyReceiver extends BroadcastReceiver {
             req.put("toDate", tomorrow);
             req.put("city", -1);
             req.put("pgds", pgds);
-            Api.Result res = Api.post(Api.BASE + "/outages", req.toString());
+            Api.Result res = Api.post(ctx, Api.BASE + "/outages", req.toString());
             if (res.status < 200 || res.status >= 300) continue;
             JSONArray list = new JSONObject(res.body).optJSONArray("outageList");
             if (body.length() > 0) body.append('\n');
