@@ -22,6 +22,9 @@ final class Prefs {
     static final String KEY_SCHEDULE = "schedule";
     static final String KEY_ALARM_CODES = "pre_outage_alarm_codes";
     static final String KEY_LAST_NIGHTLY = "last_nightly_notified";
+    /** Schedule JSON fetched by the nightly background check, read by
+     *  the UI on open via BarqNative.getNativeCache(). */
+    static final String KEY_NATIVE_CACHE = "native_cache";
 
     static SharedPreferences of(Context ctx) {
         return ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE);
