@@ -3,8 +3,8 @@
    - بررسی پس‌زمینه (Periodic Background Sync) در مرورگرهایی که پشتیبانی می‌کنند:
      برنامه فردای موقعیت‌های ذخیره‌شده را می‌گیرد و اگر ساعت تهران ۲۰ به بعد بود اعلان می‌دهد.
    نکته: بدون سرور، اجرای دقیق ساعت ۲۱/۲۲ در پس‌زمینه تضمینی نیست؛ زمان‌بندی دست مرورگر است. */
-const CACHE = "barq-v1";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = "offsoo-v2";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.png"];
 const API = "https://khamooshi.maztozi.ir/api";
 
 self.addEventListener("install", e => {
@@ -80,7 +80,7 @@ async function nightlyCheck() {
   }
   if (lines.length) {
     await self.registration.showNotification("⚡ برنامه خاموشی فردا", {
-      body: lines.join("\n"), icon: "icon-192.png", dir: "rtl", lang: "fa", tag: "barq-nightly"
+      body: lines.join("\n"), icon: "icon.png", dir: "rtl", lang: "fa", tag: "barq-nightly"
     });
   }
 }
