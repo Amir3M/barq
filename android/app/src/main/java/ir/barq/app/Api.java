@@ -28,6 +28,10 @@ final class Api {
         conn.setRequestProperty("Accept", "application/json");
         conn.setRequestProperty("Origin", "https://khamooshi.maztozi.ir");
         conn.setRequestProperty("Referer", "https://khamooshi.maztozi.ir/");
+        conn.setRequestProperty("User-Agent",
+                "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 "
+                + "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36");
+        conn.setRequestProperty("Accept-Language", "fa-IR,fa;q=0.9,en;q=0.8");
         byte[] payload = json.getBytes(StandardCharsets.UTF_8);
         conn.setFixedLengthStreamingMode(payload.length);
         try (OutputStream os = conn.getOutputStream()) {
