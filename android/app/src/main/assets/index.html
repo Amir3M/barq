@@ -342,9 +342,16 @@ function apiPost(path, body) {
         delete window.__barqCallbacks[id];
         var e = new Error('timeout'); e.kind = 'timeout'; reject(e);
       }, 25000);
-      window.__barqCallbacks[id] = function (ok, status, text) {
+      var triedNative = false;
+      window.__barqCallbacks[id] = function handler(ok, status, text) {
+        if (!ok && !triedNative && window.BarqNative.postNative) {
+          triedNative = true;
+          window.__barqCallbacks[id] = handler;
+          window.BarqNative.postNative(API + path, JSON.stringify(body), id);
+          return;
+        }
         clearTimeout(timer);
-        if (!ok) { var e = new Error('network'); e.kind = 'network'; reject(e); return; }
+        if (!ok) { var e = new Error('network'); e.kind = 'network'; e.detail = text; reject(e); return; }
         if (status < 200 || status >= 300) {
           var e2 = new Error('http'); e2.kind = 'http'; e2.status = status; reject(e2); return;
         }
@@ -379,7 +386,8 @@ function apiPost(path, body) {
 function errText(err) {
   if (!err) return 'خطای نامشخص رخ داد.';
   if (err.kind === 'network')
-    return 'اتصال به سامانه برقرار نشد. ممکن است شبکه قطع باشد یا مرورگر درخواست را به دلیل محدودیت CORS سامانه مسدود کرده باشد. این خطا به معنی «نبود خاموشی» نیست.';
+    return 'اتصال به سامانه برقرار نشد. ممکن است شبکه قطع باشد یا مرورگر درخواست را به دلیل محدودیت CORS سامانه مسدود کرده باشد. این خطا به معنی «نبود خاموشی» نیست.'
+      + (err.detail ? ' (جزئیات فنی: ' + err.detail + ')' : '');
   if (err.kind === 'timeout') return 'پاسخ سامانه بیش از حد طول کشید (قطع زمان انتظار). این به معنی «نبود خاموشی» نیست.';
   if (err.kind === 'http') return 'سامانه خطای HTTP ' + faNum(err.status) + ' برگرداند. این به معنی «نبود خاموشی» نیست.';
   if (err.kind === 'badjson') return 'پاسخ سامانه قابل خواندن نبود. این به معنی «نبود خاموشی» نیست.';
