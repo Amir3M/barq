@@ -34,7 +34,7 @@ jobs:
       - name: Decode signing keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: echo "$KEYSTORE_BASE64" | base64 -d > android/barq-release.p12
+        run: echo "$KEYSTORE_BASE64" | base64 -d > android/app/barq-release.p12
 
       - name: Build Android APK
         working-directory: android
