@@ -27,11 +27,11 @@ final class Prefs {
         return ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE);
     }
 
-    /** Notification settings with the same defaults as the web UI. */
+    /**
+     * Global settings: nightly check hours only. Which alerts fire is a
+     * per-location choice (loc.notify), mirrored with the locations.
+     */
     static final class Settings {
-        boolean nightly = true;
-        boolean pre30 = true;
-        boolean pre2 = true;
         final List<Integer> hours = new ArrayList<>();
 
         Settings() {
@@ -47,9 +47,6 @@ final class Prefs {
             String raw = of(ctx).getString(KEY_SETTINGS, null);
             if (raw == null) return s;
             JSONObject o = new JSONObject(raw);
-            s.nightly = o.optBoolean("nightly", true);
-            s.pre30 = o.optBoolean("pre30", true);
-            s.pre2 = o.optBoolean("pre2", true);
             JSONArray h = o.optJSONArray("hours");
             if (h != null) {
                 s.hours.clear();
@@ -64,6 +61,26 @@ final class Prefs {
             // Corrupt settings fall back to defaults.
         }
         return s;
+    }
+
+    /** Per-location alert toggle ("nightly" / "pre30" / "pre2"), default on. */
+    static boolean notifyOn(JSONObject loc, String key) {
+        if (loc == null) return true;
+        JSONObject n = loc.optJSONObject("notify");
+        return n == null || n.optBoolean(key, true);
+    }
+
+    /** Location object by id (fallback: by name), or null if deleted. */
+    static JSONObject locationById(Context ctx, String id, String name) {
+        JSONArray locs = locations(ctx);
+        JSONObject byName = null;
+        for (int i = 0; i < locs.length(); i++) {
+            JSONObject loc = locs.optJSONObject(i);
+            if (loc == null) continue;
+            if (id != null && id.equals(loc.optString("id", ""))) return loc;
+            if (name != null && name.equals(loc.optString("name", ""))) byName = loc;
+        }
+        return byName;
     }
 
     static JSONArray locations(Context ctx) {
