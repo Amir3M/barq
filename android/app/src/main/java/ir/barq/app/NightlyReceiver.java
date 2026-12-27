@@ -53,8 +53,6 @@ public class NightlyReceiver extends BroadcastReceiver {
     }
 
     private void run(Context ctx, boolean morning) throws Exception {
-        Prefs.Settings settings = Prefs.settings(ctx);
-        if (!morning && !settings.nightly) return;
         JSONArray locs = Prefs.locations(ctx);
         if (locs.length() == 0) return;
 
@@ -100,6 +98,8 @@ public class NightlyReceiver extends BroadcastReceiver {
             }
             mergeStarts(merged, id, name, starts, dayOffset);
 
+            // Fetch/arm for every location; notify only nightly-on ones.
+            if (!Prefs.notifyOn(loc, "nightly")) continue;
             if (body.length() > 0) body.append('\n');
             body.append(name).append(": ");
             body.append(list.length() == 0
@@ -107,6 +107,12 @@ public class NightlyReceiver extends BroadcastReceiver {
         }
 
         if (!anySuccess) return;
+        java.util.Set<String> alive = new java.util.HashSet<>();
+        for (int i = 0; i < locs.length(); i++) {
+            JSONObject loc = locs.optJSONObject(i);
+            if (loc != null) alive.add(loc.optString("id", loc.optString("name", "")));
+        }
+        merged.keySet().retainAll(alive);
         Prefs.saveSchedule(ctx, new JSONArray(merged.values()));
         Scheduler.scheduleAll(ctx);
 
@@ -238,7 +244,7 @@ public class NightlyReceiver extends BroadcastReceiver {
     }
 
     static void notify(Context ctx, String body) {
-        notify(ctx, "⚡ برنامه خاموشی فردا", body, 1,
+        notify(ctx, "⚡ OFFSOO — برنامه خاموشی فردا", body, 1,
                 CHANNEL, NotificationManager.IMPORTANCE_DEFAULT);
     }
 
