@@ -1342,20 +1342,34 @@ var CONFIG = {
   SHORTCUT_ICLOUD_URL: 'SHORTCUT_ICLOUD_URL', /* TODO: iCloud share link after creating the shortcut once */
   HOSTED: true
 };
+/* The shortcut is a dumb proxy: the web app pre-builds every request
+   {url, body}; the shortcut POSTs each one and returns the raw responses
+   as a JSON list in #data=. All interpretation happens here. Locations
+   without a feeder id get a /pgds request first; after that returns, the
+   user taps refresh once more for the outages (button stays visible). */
+var API_BASE = 'https://khamooshi.maztozi.ir/api';
 function bridgePayload(onlyId) {
   var tt = todayTomorrow();
-  var items = locations
+  var from = apiDate(tt.today.jalali), to = apiDate(tt.tomorrow.jalali);
+  var requests = [], meta = [];
+  locations
     .filter(function (l) { return !onlyId || l.id === onlyId; })
-    .map(function (l) {
-      var it = { id: l.id, pgds: l.pgds || '' };
-      if (!l.pgds) { it.lat = l.lat; it.lng = l.lng; }
-      return it;
+    .forEach(function (l) {
+      if (l.pgds) {
+        requests.push({ url: API_BASE + '/outages',
+          body: { fromDate: from, toDate: to, city: -1, pgds: l.pgds } });
+        meta.push({ id: l.id, type: 'outages' });
+      } else {
+        requests.push({ url: API_BASE + '/pgds',
+          body: { latitude: l.lat, longitude: l.lng } });
+        meta.push({ id: l.id, type: 'pgds' });
+      }
     });
-  return {
-    action: 'refresh', items: items,
-    from: apiDate(tt.today.jalali), to: apiDate(tt.tomorrow.jalali),
-    returnUrl: location.href.split('#')[0]
-  };
+  try {
+    localStorage.setItem('offsoo.pendingBridge',
+      JSON.stringify({ meta: meta, from: from, to: to }));
+  } catch (e) {}
+  return { returnUrl: location.href.split('#')[0], requests: requests };
 }
 function runBridge(onlyId) {
   if (!locations.length) { toast('اول یک موقعیت روی نقشه انتخاب کن.'); return; }
@@ -1387,23 +1401,38 @@ function ingestHashData() {
     return false;
   }
   history.replaceState(null, '', location.href.split('#')[0]);
-  var tt = todayTomorrow();
-  var from = data.from || apiDate(tt.today.jalali);
-  var to = data.to || apiDate(tt.tomorrow.jalali);
-  var okCount = 0, errCount = 0;
-  (data.results || []).forEach(function (r) {
-    var loc = locations.find(function (l) { return l.id === r.id; });
+  var responses = Array.isArray(data) ? data : (data.responses || []);
+  var pending = null;
+  try { pending = JSON.parse(localStorage.getItem('offsoo.pendingBridge') || 'null'); } catch (e) {}
+  if (!pending || !Array.isArray(pending.meta)) {
+    toast('پاسخ میان‌بُر رسید ولی درخواست متناظرش پیدا نشد؛ دوباره به‌روزرسانی کن.');
+    return false;
+  }
+  try { localStorage.removeItem('offsoo.pendingBridge'); } catch (e) {}
+  var from = pending.from, to = pending.to;
+  var okCount = 0, errCount = 0, feederCount = 0;
+  pending.meta.forEach(function (meta, i) {
+    var loc = locations.find(function (l) { return l.id === meta.id; });
     if (!loc) return;
-    if (r.pgds) loc.pgds = String(r.pgds);
-    if (r.error || !Array.isArray(r.outages)) {
+    var resp = responses[i];
+    function fail(kind, msg) {
       errCount++;
       var entry = outageCache[loc.id];
-      var e = new Error(r.error || 'api'); e.kind = r.errorKind || 'api';
+      var e = new Error(msg || kind); e.kind = kind;
       if (entry && entry.list) { state[loc.id] = cacheEntryToState(entry); state[loc.id].fetchErr = e; }
       else state[loc.id] = { status: 'error', err: e };
+    }
+    if (meta.type === 'pgds') {
+      var pgds = resp && (resp.pgds || resp.PGDS || resp.feeder);
+      if (pgds) { loc.pgds = String(pgds); feederCount++; }
+      else fail('nofeeder');
       return;
     }
-    var list = r.outages.map(normalizeOutage).filter(function (o) { return o.date; });
+    if (!resp || resp.success === false || !Array.isArray(resp.outageList)) {
+      fail('api', resp && resp.message ? resp.message : 'api');
+      return;
+    }
+    var list = resp.outageList.map(normalizeOutage).filter(function (o) { return o.date; });
     list.sort(function (a, b) { return (a.date + a.time) < (b.date + b.time) ? -1 : 1; });
     var result = { list: list, today: from, tomorrow: to, tt: ttForDates(from, to) };
     var snap = snapshotOf(result);
@@ -1413,10 +1442,11 @@ function ingestHashData() {
     state[loc.id] = { status: 'ok', result: result, changed: changed, fetchedAt: Date.now() };
     okCount++;
   });
-  save(); persistSchedule(); render();
+  save(); persistSchedule(); render(); syncBridgeUi();
   if (okCount) toast('برنامه خاموشی ' + faNum(okCount) + ' موقعیت به‌روزرسانی شد.');
+  if (feederCount) toast('شناسه فیدر ' + faNum(feederCount) + ' موقعیت پیدا شد؛ حالا یک بار دیگر «به‌روزرسانی با میانبر» را بزن تا برنامه خاموشی گرفته شود.');
   if (errCount) toast('برای ' + faNum(errCount) + ' موقعیت برنامه گرفته نشد؛ این به معنی «نبود خاموشی» نیست.');
-  return okCount > 0;
+  return okCount > 0 || feederCount > 0;
 }
 function syncBridgeUi() {
   var bar = document.getElementById('bridgeBar');
