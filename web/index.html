@@ -144,6 +144,9 @@ details.addr p{margin:2px 0 6px;overflow-wrap:anywhere}
 .state.ok{background:var(--ok-bg);color:var(--ok);font-weight:600}
 .state.err{background:var(--err-bg);color:var(--err)}
 .state.loading{background:var(--surface2);color:var(--muted)}
+.state.neutral{background:var(--surface2);color:var(--muted)}
+.bridgedebug{margin:10px 0 0;font-size:.8rem;color:var(--muted);word-break:break-word}
+.bridgedebug:empty{display:none}
 .state p{margin:0 0 8px}
 .state a{color:inherit;font-weight:700}
 .retry{background:var(--surface);border:1px solid currentColor;border-radius:9px;padding:5px 12px;
@@ -270,6 +273,7 @@ input[type=color]{width:42px;height:42px;border:2px dashed var(--line);border-ra
       <button class="ghostbtn" id="setupDone" type="button">انجام شد، پنهان کن</button>
     </div>
     <p class="smallprint" id="hostedNote"></p>
+    <p class="bridgedebug" id="bridgeDebug" aria-live="polite"></p>
   </section>
   <div class="bridgebar" id="bridgeBar">
     <button class="bigbtn" id="bridgeBtn" type="button">به‌روزرسانی با میانبر</button>
@@ -677,8 +681,11 @@ function apiPost(path, body) {
 function errText(err) {
   if (!err) return 'خطای نامشخص رخ داد.';
   if (err.kind === 'network')
-    return 'اتصال به سامانه برقرار نشد. ممکن است شبکه قطع باشد یا مرورگر درخواست را به دلیل محدودیت CORS سامانه مسدود کرده باشد. این خطا به معنی «نبود خاموشی» نیست.'
-      + (err.detail ? ' (جزئیات فنی: ' + err.detail + ')' : '');
+    return 'برای گرفتن برنامه، دکمه‌ی به‌روزرسانی با میانبر را بزن. این به معنی «نبود خاموشی» نیست.';
+  if (err.kind === 'bridgeparse')
+    return 'پاسخ میانبر خوانده نشد. یک بار دیگر دکمه‌ی به‌روزرسانی با میانبر را بزن. این به معنی «نبود خاموشی» نیست.';
+  if (err.kind === 'feederfound')
+    return 'شناسه فیدر این موقعیت پیدا شد؛ حالا یک بار دیگر دکمه‌ی به‌روزرسانی با میانبر را بزن تا برنامه خاموشی گرفته شود.';
   if (err.kind === 'timeout') return 'پاسخ سامانه بیش از حد طول کشید (قطع زمان انتظار). این به معنی «نبود خاموشی» نیست.';
   if (err.kind === 'http') return 'سامانه خطای HTTP ' + faNum(err.status) + ' برگرداند. این به معنی «نبود خاموشی» نیست.';
   if (err.kind === 'badjson') return 'پاسخ سامانه قابل خواندن نبود. این به معنی «نبود خاموشی» نیست.';
@@ -762,7 +769,8 @@ function countHtml(loc) {
   if (!st || st.status === 'loading') {
     label = 'در حال بررسی برنامه خاموشی…';
   } else if (st.status === 'error') {
-    label = 'وضعیت نامشخص است؛ برنامه خاموشی گرفته نشد.';
+    label = st.bridgeNeeded ? 'برنامه هنوز گرفته نشده است'
+      : 'وضعیت نامشخص است؛ برنامه خاموشی گرفته نشد.';
   } else {
     var now = Date.now();
     var starts = knownStarts(loc) || [];
@@ -808,11 +816,14 @@ function cardBody(loc) {
   var st = state[loc.id];
   if (!st || st.status === 'loading')
     return countHtml(loc) + '<div class="state loading">در حال گرفتن برنامه خاموشی از سامانه…</div>';
-  if (st.status === 'error')
-    return countHtml(loc) + '<div class="state err"><p><b>برنامه خاموشی گرفته نشد.</b> ' + esc(errText(st.err)) + '</p>' +
+  if (st.status === 'error') {
+    var neutral = st.bridgeNeeded || (st.err && (st.err.kind === 'network' || st.err.kind === 'timeout' ||
+      st.err.kind === 'bridgeparse' || st.err.kind === 'feederfound'));
+    return countHtml(loc) + '<div class="state ' + (neutral ? 'neutral' : 'err') + '"><p>' +
+      (neutral ? '' : '<b>برنامه خاموشی گرفته نشد.</b> ') + esc(errText(st.err)) + '</p>' +
       '<button class="retry" data-bridge="' + loc.id + '">به‌روزرسانی با میانبر</button> ' +
-      '<button class="retry" data-retry="' + loc.id + '">تلاش مستقیم</button> ' +
       '<a href="https://khamooshi.maztozi.ir/" target="_blank" rel="noopener">مشاهده در سامانه رسمی</a></div>';
+  }
   var r = st.result;
   var h = countHtml(loc);
   var tomorrowList = r.list.filter(function (o) { return o.date === r.tomorrow; });
@@ -830,8 +841,12 @@ function cardBody(loc) {
   } else {
     h += '<div class="state ok">در پاسخ سامانه، برای امروز و فردا خاموشی‌ای برای این موقعیت ثبت نشده است.</div>';
   }
-  if (st.fetchErr) h += '<div class="state err"><p>به‌روزرسانی ناموفق بود؛ داده ذخیره‌شده نمایش داده می‌شود. ' +
-    esc(errText(st.fetchErr)) + '</p><button class="retry" data-bridge="' + loc.id + '">به‌روزرسانی با میانبر</button> <button class="retry" data-retry="' + loc.id + '">تلاش مستقیم</button></div>';
+  if (st.fetchErr) {
+    var fNeutral = st.bridgeNeeded || (st.fetchErr.kind === 'network' || st.fetchErr.kind === 'timeout' ||
+      st.fetchErr.kind === 'bridgeparse' || st.fetchErr.kind === 'feederfound');
+    h += '<div class="state ' + (fNeutral ? 'neutral' : 'err') + '"><p>داده ذخیره‌شده نمایش داده می‌شود. ' +
+      esc(errText(st.fetchErr)) + '</p><button class="retry" data-bridge="' + loc.id + '">به‌روزرسانی با میانبر</button></div>';
+  }
   if (st.fetchedAt) h += '<div class="updated">آخرین به‌روزرسانی: ' +
     esc(fetchedLabel(st.fetchedAt)) + ' به وقت تهران</div>';
   return h;
@@ -1007,7 +1022,7 @@ function render() {
     b.addEventListener('click', function () { runBridge(b.getAttribute('data-bridge')); });
   });
   cardsEl.querySelectorAll('[data-retry]').forEach(function (b) {
-    b.addEventListener('click', function () { refreshOne(b.getAttribute('data-retry')); });
+    b.addEventListener('click', function () { refreshOne(b.getAttribute('data-retry'), { forceDirect: true }); });
   });
   cardsEl.querySelectorAll('[data-notify]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -1056,6 +1071,19 @@ function refreshOne(id, opts) {
   opts = opts || {};
   var loc = locations.find(function (l) { return l.id === id; });
   if (!loc) return Promise.resolve(null);
+  /* Web/iOS: direct fetch is blocked by the site (no CORS headers), so
+     unless it has worked before on this device, don't try and don't show
+     a scary error — point at the Shortcut bridge instead. */
+  var directOk = false;
+  try { directOk = localStorage.getItem('offsoo.directOk') === '1'; } catch (e) {}
+  if (!(window.BarqNative && window.BarqNative.post) && !opts.forceDirect && !directOk) {
+    var be = new Error('network'); be.kind = 'network';
+    var bent = outageCache[id];
+    if (bent && bent.list) { state[id] = cacheEntryToState(bent); state[id].fetchErr = be; state[id].bridgeNeeded = true; }
+    else if (!state[id] || state[id].status !== 'ok') state[id] = { status: 'error', err: be, bridgeNeeded: true };
+    render();
+    return Promise.resolve({ loc: loc, bridgeNeeded: true });
+  }
   if (!state[id] || state[id].status !== 'ok') state[id] = { status: 'loading' };
   render();
   return fetchOutages(loc).then(function (result) {
@@ -1091,11 +1119,12 @@ function refreshAll(opts) {
   refreshing = true;
   var btn = document.getElementById('refreshBtn');
   btn.disabled = true;
+  opts.forceDirect = true;
   return Promise.all(locations.map(function (l) { return refreshOne(l.id, opts); }))
     .then(function (results) {
       refreshing = false; btn.disabled = false;
       if (results.some(function (r) { return r && r.error; }))
-        toast('گرفتن مستقیم برنامه ممکن نشد (محدودیت CORS سامانه). دکمه «به‌روزرسانی با میانبر» را بزن.');
+        toast('برنامه گرفته نشد. برای گرفتن برنامه، دکمه‌ی به‌روزرسانی با میانبر را بزن.');
       if (opts.notify) notifySummary(results);
       return results;
     });
@@ -1522,21 +1551,101 @@ function normalizeOutage(o) {
     number: o.outage_number != null ? String(o.outage_number) : (o.number != null ? String(o.number) : '')
   };
 }
+/* Robust parser for whatever Shortcuts serializes into #data=.
+   Handles: JSON array of objects, array of JSON strings, a single
+   response object, double-encoded JSON, {responses:[...]} wrappers,
+   newline-joined JSON items, and leading/trailing junk text. */
+function bridgeStripJunk(t) {
+  var a = -1, b = -1, i;
+  for (i = 0; i < t.length; i++) if (t[i] === '[' || t[i] === '{') { a = i; break; }
+  for (i = t.length - 1; i >= 0; i--) if (t[i] === ']' || t[i] === '}') { b = i; break; }
+  return (a >= 0 && b > a) ? t.slice(a, b + 1) : t;
+}
+function bridgeParseValue(v, depth) {
+  depth = depth || 0;
+  if (depth > 4) return v;
+  if (typeof v === 'string') {
+    var t = v.trim();
+    if (!t) return v;
+    try { return bridgeParseValue(JSON.parse(bridgeStripJunk(t)), depth + 1); }
+    catch (e) {
+      /* newline-joined JSON items (Shortcuts list serialization) */
+      var lines = t.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (lines.length > 1) {
+        var parsed = [], okLines = 0;
+        lines.forEach(function (ln) {
+          try { parsed.push(bridgeParseValue(JSON.parse(bridgeStripJunk(ln)), depth + 1)); okLines++; }
+          catch (e2) { parsed.push(ln); }
+        });
+        if (okLines) return parsed;
+      }
+      return v;
+    }
+  }
+  if (Array.isArray(v)) return v.map(function (x) { return bridgeParseValue(x, depth + 1); });
+  if (v && typeof v === 'object') {
+    if (Array.isArray(v.responses)) return bridgeParseValue(v.responses, depth + 1);
+    if (Array.isArray(v.data)) return bridgeParseValue(v.data, depth + 1);
+    if (Array.isArray(v.results)) return bridgeParseValue(v.results, depth + 1);
+  }
+  return v;
+}
+function parseBridgeData(raw) {
+  var t = String(raw == null ? '' : raw);
+  /* URL-decode repeatedly (double-encoding happens), but stop when the
+     text no longer looks encoded. '+' from form-encoding means space. */
+  for (var i = 0; i < 3; i++) {
+    if (!/%[0-9A-Fa-f]{2}/.test(t)) break;
+    try { t = decodeURIComponent(t.replace(/\+/g, '%20')); } catch (e) { break; }
+  }
+  var v = bridgeParseValue(t.trim(), 0);
+  if (Array.isArray(v)) return v;
+  if (v && typeof v === 'object') return [v]; /* single response object */
+  throw new Error('bridgeparse');
+}
+function setBridgeDebug(text, showSetup) {
+  try { localStorage.setItem('offsoo.bridgeDebug', text); } catch (e) {}
+  var el = document.getElementById('bridgeDebug');
+  if (el) el.textContent = text;
+  if (showSetup) {
+    var setup = document.getElementById('setupBox');
+    if (setup) setup.style.display = '';
+  }
+}
 function ingestHashData() {
   var m = /#data=([^&]+)/.exec(location.hash || '');
   if (!m) return false;
-  var data;
-  try { data = JSON.parse(decodeURIComponent(m[1])); }
+  var raw = m[1];
+  var responses;
+  try { responses = parseBridgeData(raw); }
   catch (e) {
-    toast('داده برگشتی از میان‌بُر قابل خواندن نبود؛ دوباره به‌روزرسانی کن. این به معنی «نبود خاموشی» نیست.');
     history.replaceState(null, '', location.href.split('#')[0]);
+    var snippet = '';
+    try { snippet = decodeURIComponent(raw).slice(0, 24); } catch (e2) { snippet = raw.slice(0, 24); }
+    setBridgeDebug('آخرین پاسخ میانبر: خوانده نشد (طول داده: ' + faNum(raw.length) +
+      ' نویسه، آغاز داده: «' + snippet + '…»). این اسکرین‌شات را برای بررسی بفرست.', true);
+    var pend0 = null;
+    try { pend0 = JSON.parse(localStorage.getItem('offsoo.pendingBridge') || 'null'); } catch (e3) {}
+    if (pend0 && Array.isArray(pend0.meta)) {
+      pend0.meta.forEach(function (meta) {
+        var loc = locations.find(function (l) { return l.id === meta.id; });
+        if (!loc) return;
+        var be = new Error('bridgeparse'); be.kind = 'bridgeparse';
+        var entry = outageCache[loc.id];
+        if (entry && entry.list) { state[loc.id] = cacheEntryToState(entry); state[loc.id].fetchErr = be; state[loc.id].bridgeNeeded = true; }
+        else state[loc.id] = { status: 'error', err: be, bridgeNeeded: true };
+      });
+      render();
+    }
+    toast('پاسخ میانبر خوانده نشد؛ یک بار دیگر به‌روزرسانی با میانبر را بزن. این به معنی «نبود خاموشی» نیست.');
     return false;
   }
   history.replaceState(null, '', location.href.split('#')[0]);
-  var responses = Array.isArray(data) ? data : (data.responses || []);
   var pending = null;
   try { pending = JSON.parse(localStorage.getItem('offsoo.pendingBridge') || 'null'); } catch (e) {}
   if (!pending || !Array.isArray(pending.meta)) {
+    setBridgeDebug('آخرین پاسخ میانبر: ' + faNum(responses.length) +
+      ' پاسخ رسید ولی درخواست متناظرش پیدا نشد؛ دوباره به‌روزرسانی کن.', true);
     toast('پاسخ میان‌بُر رسید ولی درخواست متناظرش پیدا نشد؛ دوباره به‌روزرسانی کن.');
     return false;
   }
@@ -1551,16 +1660,22 @@ function ingestHashData() {
       errCount++;
       var entry = outageCache[loc.id];
       var e = new Error(msg || kind); e.kind = kind;
-      if (entry && entry.list) { state[loc.id] = cacheEntryToState(entry); state[loc.id].fetchErr = e; }
-      else state[loc.id] = { status: 'error', err: e };
+      if (entry && entry.list) { state[loc.id] = cacheEntryToState(entry); state[loc.id].fetchErr = e; state[loc.id].bridgeNeeded = true; }
+      else state[loc.id] = { status: 'error', err: e, bridgeNeeded: true };
     }
     if (meta.type === 'pgds') {
       var pgds = resp && (resp.pgds || resp.PGDS || resp.feeder);
-      if (pgds) { loc.pgds = String(pgds); feederCount++; }
+      if (pgds) {
+        loc.pgds = String(pgds); feederCount++;
+        var fe = new Error('feederfound'); fe.kind = 'feederfound';
+        var fentry = outageCache[loc.id];
+        if (fentry && fentry.list) { state[loc.id] = cacheEntryToState(fentry); state[loc.id].fetchErr = fe; state[loc.id].bridgeNeeded = true; }
+        else state[loc.id] = { status: 'error', err: fe, bridgeNeeded: true };
+      }
       else fail('nofeeder');
       return;
     }
-    if (!resp || resp.success === false || !Array.isArray(resp.outageList)) {
+    if (!resp || resp.success === false || resp.success === 'false' || !Array.isArray(resp.outageList)) {
       fail('api', resp && resp.message ? resp.message : 'api');
       return;
     }
@@ -1571,10 +1686,15 @@ function ingestHashData() {
     var changed = !!(loc.lastSnapshot != null && loc.lastSnapshot !== snap);
     loc.lastSnapshot = snap;
     storeCache(loc, result);
+    /* fresh ok state replaces any previous error/fetchErr entirely */
     state[loc.id] = { status: 'ok', result: result, changed: changed, fetchedAt: Date.now() };
     okCount++;
   });
   save(); persistSchedule(); render(); syncBridgeUi();
+  setBridgeDebug('آخرین پاسخ میانبر: ' + faNum(responses.length) + ' پاسخ، ' +
+    faNum(okCount) + ' موفق، ' + faNum(errCount) + ' ناموفق' +
+    (feederCount ? '، ' + faNum(feederCount) + ' فیدر پیدا شد' : '') +
+    ' — ساعت ' + nowTehranLabel() + ' تهران.', errCount > 0);
   if (okCount) toast('برنامه خاموشی ' + faNum(okCount) + ' موقعیت به‌روزرسانی شد.');
   if (feederCount) toast('شناسه فیدر ' + faNum(feederCount) + ' موقعیت پیدا شد؛ حالا یک بار دیگر «به‌روزرسانی با میانبر» را بزن تا برنامه خاموشی گرفته شود.');
   if (errCount) toast('برای ' + faNum(errCount) + ' موقعیت برنامه گرفته نشد؛ این به معنی «نبود خاموشی» نیست.');
@@ -1602,6 +1722,10 @@ function syncBridgeUi() {
     var done = false;
     try { done = localStorage.getItem('offsoo.setupDone') === '1'; } catch (e) {}
     setup.style.display = done ? 'none' : '';
+  }
+  var dbg = document.getElementById('bridgeDebug');
+  if (dbg && !dbg.textContent) {
+    try { dbg.textContent = localStorage.getItem('offsoo.bridgeDebug') || ''; } catch (e) {}
   }
 }
 
