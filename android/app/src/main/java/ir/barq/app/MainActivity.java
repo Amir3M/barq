@@ -214,6 +214,14 @@ public class MainActivity extends Activity {
             deliver(callbackId, ok, status, body);
         }
 
+        /** Schedule JSON stored by the nightly background check; the UI
+         *  merges it on open when newer than its local cache. */
+        @JavascriptInterface
+        public String getNativeCache() {
+            return getSharedPreferences(Prefs.NAME, MODE_PRIVATE)
+                    .getString(Prefs.KEY_NATIVE_CACHE, "");
+        }
+
         /** Mirrors saved locations for the nightly background check. */
         @JavascriptInterface
         public void saveLocations(String json) {
