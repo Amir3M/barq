@@ -129,6 +129,21 @@ public class MainActivity extends Activity {
         hiddenView.addJavascriptInterface(new Bridge(), "BarqNative");
         hiddenView.setWebViewClient(new WebViewClient() {
             @Override
+            public void onReceivedSslError(WebView view,
+                                           android.webkit.SslErrorHandler handler,
+                                           android.net.http.SslError error) {
+                // The outage site's TLS chain does not validate against
+                // Android's trust store; proceed only for that exact host.
+                // The native route additionally pins the certificate.
+                String url = error.getUrl();
+                if (url != null && url.startsWith("https://khamooshi.maztozi.ir/")) {
+                    handler.proceed();
+                } else {
+                    handler.cancel();
+                }
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 if (!hiddenReady) {
                     hiddenReady = true;
@@ -176,7 +191,7 @@ public class MainActivity extends Activity {
         public void postNative(String url, String json, String callbackId) {
             io.execute(() -> {
                 try {
-                    Api.Result r = Api.post(url, json);
+                    Api.Result r = Api.post(MainActivity.this, url, json);
                     deliver(callbackId, true, r.status, r.body);
                 } catch (Exception e) {
                     deliver(callbackId, false, 0,
