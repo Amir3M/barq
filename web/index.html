@@ -107,6 +107,12 @@ button{cursor:pointer}
 .toolbtn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;
   display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .toolbtn svg{width:15px;height:15px}
+.draghandle{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.draghandle:active{cursor:grabbing;color:var(--ink)}
+.draghandle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card.dragging{position:fixed;z-index:60;margin:0;pointer-events:none;
+  box-shadow:0 18px 44px rgba(0,0,0,.35);transform:scale(1.02);border-color:var(--accent)}
+.card-placeholder{border:1.5px dashed var(--accent);border-radius:14px;background:var(--surface2);opacity:.55}
 .count{margin:9px 0 0}
 .countbar{height:6px;border-radius:999px;background:var(--surface2);overflow:hidden}
 .countfill{height:100%;border-radius:999px;background:var(--gray)}
@@ -849,15 +855,140 @@ function notifyRowHtml(loc) {
     h += '<div class="exactwarn">⚠️ اعلان‌ها نیاز به دسترسی هشدار دقیق دارند</div>';
   return h;
 }
+/* ---------- card reordering (drag handle + keyboard) ---------- */
+var dragState = null;
+var renderPending = false;
+function dragHandleHtml(loc) {
+  if (locations.length < 2) return '';
+  var label = 'جابه‌جایی «' + loc.name + '»؛ بکش، یا با کلیدهای بالا و پایین جابه‌جا کن';
+  return '<button type="button" class="toolbtn draghandle" data-drag="' + loc.id +
+    '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+    '<circle cx="9" cy="5" r="1.7"/><circle cx="15" cy="5" r="1.7"/>' +
+    '<circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/>' +
+    '<circle cx="9" cy="19" r="1.7"/><circle cx="15" cy="19" r="1.7"/></svg></button>';
+}
+function focusDragHandle(id) {
+  var b = cardsEl.querySelector('[data-drag="' + id + '"]');
+  if (b) b.focus();
+}
+function moveLocation(id, dir) {
+  var i = locations.findIndex(function (l) { return l.id === id; });
+  var j = i + dir;
+  if (i < 0 || j < 0 || j >= locations.length) return;
+  var tmp = locations[i]; locations[i] = locations[j]; locations[j] = tmp;
+  save(); render(); focusDragHandle(id);
+}
+function bindDragHandles() {
+  cardsEl.querySelectorAll('[data-drag]').forEach(function (btn) {
+    var id = btn.getAttribute('data-drag');
+    btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp') { e.preventDefault(); moveLocation(id, -1); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); moveLocation(id, 1); }
+    });
+    btn.addEventListener('pointerdown', function (e) { startCardDrag(e, btn, id); });
+  });
+}
+function startCardDrag(e, btn, id) {
+  if (dragState || (e.button !== undefined && e.button !== 0)) return;
+  var card = btn.closest('.card');
+  if (!card) return;
+  e.preventDefault(); e.stopPropagation();
+  btn.focus();
+  var rect = card.getBoundingClientRect();
+  var st = { id: id, card: card, btn: btn, startX: e.clientX, startY: e.clientY,
+             rect: rect, lifted: false, placeholder: null, pointerId: e.pointerId };
+  dragState = st;
+  try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+  function onMove(ev) {
+    if (ev.pointerId !== st.pointerId) return;
+    var dx = ev.clientX - st.startX, dy = ev.clientY - st.startY;
+    if (!st.lifted) {
+      if (Math.abs(dx) + Math.abs(dy) < 6) return;
+      st.lifted = true;
+      var ph = document.createElement('div');
+      ph.className = 'card-placeholder';
+      ph.style.height = st.rect.height + 'px';
+      card.parentNode.insertBefore(ph, card);
+      st.placeholder = ph;
+      card.classList.add('dragging');
+      card.style.width = st.rect.width + 'px';
+      card.style.height = st.rect.height + 'px';
+    }
+    ev.preventDefault();
+    card.style.left = (st.rect.left + dx) + 'px';
+    card.style.top = (st.rect.top + dy) + 'px';
+    if (ev.clientY < 70) window.scrollBy(0, -14);
+    else if (ev.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
+    placePlaceholder(ev.clientX, ev.clientY);
+  }
+  function cleanup() {
+    btn.removeEventListener('pointermove', onMove);
+    btn.removeEventListener('pointerup', onUp);
+    btn.removeEventListener('pointercancel', onCancel);
+  }
+  function onUp(ev) {
+    if (ev.pointerId !== st.pointerId) return;
+    cleanup();
+    if (!st.lifted) { dragState = null; return; }
+    var order = [];
+    Array.prototype.forEach.call(cardsEl.children, function (el) {
+      if (el === st.placeholder) order.push(st.id);
+      else if (el.classList && el.classList.contains('card') && el !== card)
+        order.push(el.getAttribute('data-card'));
+    });
+    var byId = {};
+    locations.forEach(function (l) { byId[l.id] = l; });
+    var next = order.map(function (x) { return byId[x]; }).filter(Boolean);
+    dragState = null; renderPending = false;
+    if (next.length === locations.length) { locations = next; save(); }
+    render(); focusDragHandle(st.id);
+  }
+  function onCancel(ev) {
+    if (ev.pointerId !== st.pointerId) return;
+    cleanup();
+    var wasLifted = st.lifted;
+    dragState = null; renderPending = false;
+    if (wasLifted) { render(); focusDragHandle(st.id); }
+  }
+  btn.addEventListener('pointermove', onMove);
+  btn.addEventListener('pointerup', onUp);
+  btn.addEventListener('pointercancel', onCancel);
+}
+function placePlaceholder(px, py) {
+  var st = dragState;
+  if (!st || !st.placeholder) return;
+  var best = null, bestDist = Infinity, bestRect = null;
+  Array.prototype.forEach.call(cardsEl.children, function (el) {
+    if (el === st.card || el === st.placeholder) return;
+    if (!el.classList || !el.classList.contains('card')) return;
+    var r = el.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var d = (px - cx) * (px - cx) + (py - cy) * (py - cy);
+    if (d < bestDist) { bestDist = d; best = el; bestRect = r; }
+  });
+  if (!best) return;
+  var cy = bestRect.top + bestRect.height / 2;
+  var cx = bestRect.left + bestRect.width / 2;
+  var before;
+  if (py < cy - bestRect.height / 4) before = true;
+  else if (py > cy + bestRect.height / 4) before = false;
+  else before = px > cx; /* RTL: right side comes first in reading order */
+  var ref = before ? best : best.nextSibling;
+  if (ref !== st.placeholder && ref !== st.placeholder.nextSibling)
+    cardsEl.insertBefore(st.placeholder, ref);
+}
 function render() {
+  if (dragState && dragState.lifted) { renderPending = true; return; }
   var _bar=document.getElementById('bridgeBar'); if(_bar)_bar.classList.toggle('show',locations.length>0);
   heroEl.style.display = locations.length ? 'none' : '';
   var h = locations.map(function (loc) {
-    return '<article class="card" style="--card:' + esc(loc.color) + '">' +
+    return '<article class="card" data-card="' + loc.id + '" style="--card:' + esc(loc.color) + '">' +
       '<div class="cardhead"><div class="avatar" style="color:' + avatarInk(loc.color) + '">' + iconSvg(loc.icon) + '</div>' +
       '<div><h2>' + esc(loc.name) + '</h2>' +
       (loc.pgds ? '<div class="feeder">فیدر: <span dir="ltr">' + esc(loc.pgds) + '</span></div>' : '') +
-      '</div><div class="cardtools">' +
+      '</div><div class="cardtools">' + dragHandleHtml(loc) +
       '<button class="toolbtn" data-edit="' + loc.id + '" aria-label="ویرایش ' + esc(loc.name) + '">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>' +
       '<button class="toolbtn" data-del="' + loc.id + '" aria-label="حذف ' + esc(loc.name) + '">' +
@@ -869,6 +1000,7 @@ function render() {
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
       'افزودن موقعیت</button>';
   cardsEl.innerHTML = h;
+  bindDragHandles();
   var add = document.getElementById('addMore');
   if (add) add.addEventListener('click', function () { openMap(null); });
   cardsEl.querySelectorAll('[data-bridge]').forEach(function (b) {
