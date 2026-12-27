@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#000"/>
+  <!-- O: clock -->
+  <circle cx="21" cy="32" r="13" fill="none" stroke="#fff" stroke-width="5.5"/>
+  <path d="M21 24v8l6 3.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- S: lightning bolt -->
+  <path d="M50 12 38 34h8l-4 18L56 28h-8.5L52 12Z" fill="#fff"/>
+</svg>
