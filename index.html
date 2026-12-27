@@ -4,124 +4,293 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OFFSOO — پیش از تاریکی، باخبر شو</title>
-<meta name="description" content="آف‌سو: برنامه‌ی خاموشی برق موقعیت‌های ذخیره‌شده‌ات در مازندران؛ بررسی شبانه‌ی برنامه‌ی فردا و هشدار ۳۰ و ۲ دقیقه قبل از خاموشی. رایگان برای اندروید، ویندوز، مک، لینوکس و آیفون.">
+<meta name="description" content="آف‌سو: برنامه‌ی خاموشی برق موقعیت‌های ذخیره‌شده در مازندران؛ بررسی شبانه‌ی برنامه‌ی فردا، هشدار ۳۰ و ۲ دقیقه قبل از خاموشی و نمایش آفلاین آخرین برنامه. رایگان برای اندروید، ویندوز، مک، لینوکس و آیفون.">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <style>
-  :root{--yellow:#FFD600;--ink:#101114;--gray:#90939B;--paper:#F5F5F5;--card-dark:#17181c;--line-dark:#26272d;--line-light:#e3e3e6;--red:#ff4d4d;--orange:#ff8a00;--green:#2fbf71}
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.9}
-  a{color:inherit}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-  header{position:sticky;top:0;z-index:10;background:rgba(16,17,20,.92);backdrop-filter:blur(8px);color:var(--paper)}
-  .nav{display:flex;align-items:center;gap:14px;padding:12px 0}
-  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:.5px}
-  .brand img{width:38px;height:38px;border-radius:9px}
-  .brand small{display:block;font-size:11px;font-weight:400;color:var(--gray);letter-spacing:0}
-  .nav nav{margin-inline-start:auto;display:flex;gap:22px;font-size:14.5px}
-  .nav nav a{text-decoration:none;color:#d8d8dc}
-  .nav nav a:hover{color:var(--yellow)}
-  .nav .cta{background:var(--yellow);color:var(--ink);font-weight:700;padding:8px 18px;border-radius:999px;text-decoration:none;font-size:14.5px}
-  .nav .cta:hover{background:#ffe14d}
-  .hero{background:var(--ink);color:var(--paper);padding:64px 0 72px}
-  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
-  .badge{display:inline-block;border:1px solid var(--line-dark);color:var(--gray);border-radius:999px;padding:4px 14px;font-size:13px;margin-bottom:18px}
-  .badge b{color:var(--yellow)}
-  h1{font-size:44px;line-height:1.35;margin:0 0 14px;font-weight:900}
-  h1 .y{color:var(--yellow)}
-  .lead{color:#c9c9cf;font-size:17.5px;margin:0 0 26px;max-width:560px}
-  .downloads{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
-  .dl{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:15px;padding:12px 20px;border-radius:14px;border:1.5px solid var(--line-dark);color:var(--paper);background:var(--card-dark)}
-  .dl:hover{border-color:var(--yellow);color:var(--yellow)}
-  .dl.primary{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
-  .dl.primary:hover{background:#ffe14d;color:var(--ink)}
-  .dl svg{width:19px;height:19px;flex:none}
-  .hero-note{color:var(--gray);font-size:13.5px;margin:0}
-  .hero-note a{color:var(--yellow);text-decoration:none}
-  .phone{width:300px;max-width:100%;margin:0 auto;background:#000;border:1px solid var(--line-dark);border-radius:38px;padding:14px 12px 20px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
-  .phone .notch{width:90px;height:5px;border-radius:99px;background:#2a2b31;margin:2px auto 14px}
-  .phone-head{display:flex;align-items:center;gap:8px;padding:0 6px 12px}
-  .phone-head img{width:30px;height:30px;border-radius:8px}
-  .phone-head b{font-size:15px;letter-spacing:.4px}
-  .phone-head span{display:block;font-size:10.5px;color:var(--gray);line-height:1.4}
-  .pcard{background:var(--card-dark);border:1px solid var(--line-dark);border-radius:16px;padding:13px 14px;margin-bottom:10px}
-  .pcard .row{display:flex;align-items:center;gap:9px}
-  .pcard .ava{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
-  .pcard .name{font-weight:700;font-size:14.5px}
-  .pcard .when{margin-inline-start:auto;font-size:11.5px;color:var(--gray)}
-  .pcard .time{font-size:21px;font-weight:800;margin:6px 0 2px}
-  .pcard .time small{font-size:12px;font-weight:400;color:var(--gray)}
-  .bar{height:6px;border-radius:99px;background:#26272d;overflow:hidden;margin:8px 0 6px}
-  .bar i{display:block;height:100%;border-radius:99px}
-  .pcard .left{font-size:12px;color:#c9c9cf;display:flex;justify-content:space-between}
-  .chips{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
-  .chip{font-size:10.5px;border:1px solid var(--line-dark);color:var(--gray);border-radius:999px;padding:2px 9px}
-  .chip.on{background:var(--yellow);border-color:var(--yellow);color:var(--ink);font-weight:700}
-  section{padding:70px 0}
-  .sec-head{text-align:center;max-width:640px;margin:0 auto 42px}
-  .sec-head .kicker{color:#b79b00;font-weight:700;font-size:14px}
-  .sec-head h2{font-size:30px;margin:6px 0 10px;font-weight:900}
-  .sec-head p{color:#55565e;margin:0}
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .step{background:#fff;border:1px solid var(--line-light);border-radius:20px;padding:26px 22px}
-  .step .num{width:40px;height:40px;border-radius:12px;background:var(--ink);color:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;margin-bottom:14px}
-  .step h3{margin:0 0 8px;font-size:17.5px}
-  .step p{margin:0;color:#55565e;font-size:14.5px}
-  .compare{background:var(--ink);color:var(--paper)}
-  .compare .sec-head p{color:var(--gray)}
-  .compare .sec-head .kicker{color:var(--yellow)}
-  .vs{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:880px;margin:0 auto}
-  .vs-card{border:1px solid var(--line-dark);border-radius:20px;padding:26px 24px;background:var(--card-dark)}
-  .vs-card.win{border-color:var(--yellow)}
-  .vs-card h3{margin:0 0 16px;font-size:18px;display:flex;align-items:center;gap:9px}
-  .vs-card h3 img{width:28px;height:28px;border-radius:7px}
-  .vs-card ul{list-style:none;margin:0;padding:0;display:grid;gap:11px;font-size:14.5px;color:#c9c9cf}
-  .vs-card li{display:flex;gap:9px;align-items:flex-start}
-  .vs-card .x{color:var(--red);font-weight:900}
-  .vs-card .ok{color:var(--green);font-weight:900}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .feat{background:#fff;border:1px solid var(--line-light);border-radius:20px;padding:24px 22px}
-  .feat:hover{border-color:var(--yellow)}
-  .feat .ic{font-size:26px;margin-bottom:10px}
-  .feat h3{margin:0 0 7px;font-size:16.5px}
-  .feat p{margin:0;color:#55565e;font-size:14.5px}
-  .meaning{background:#fff;border-top:1px solid var(--line-light);border-bottom:1px solid var(--line-light)}
-  .meaning-grid{display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center;max-width:820px;margin:0 auto}
-  .meaning img{width:150px;height:150px;border-radius:32px}
-  .meaning h2{margin:0 0 10px;font-size:27px;font-weight:900}
-  .meaning p{margin:0;color:#55565e}
-  .faq{max-width:780px;margin:0 auto;display:grid;gap:12px}
-  details{background:#fff;border:1px solid var(--line-light);border-radius:16px;padding:4px 20px}
-  summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:"+";color:#b79b00;font-size:20px;font-weight:900}
-  details[open] summary::after{content:"−"}
-  details p{margin:0 0 16px;color:#55565e;font-size:14.5px}
-  .final{background:var(--yellow);color:var(--ink);text-align:center}
-  .final img{width:84px;height:84px;border-radius:20px;margin-bottom:16px}
-  .final h2{font-size:32px;margin:0 0 10px;font-weight:900}
-  .final p{margin:0 auto 26px;max-width:520px;color:#3d3a1a}
-  .final .downloads{justify-content:center}
-  .final .dl{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-  .final .dl:hover{color:var(--yellow)}
-  footer{background:var(--ink);color:var(--gray);padding:34px 0;font-size:13.5px}
-  .foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-  .foot a{color:#d8d8dc;text-decoration:none}
-  .foot a:hover{color:var(--yellow)}
-  .foot .sp{margin-inline-start:auto}
-  @media (max-width:860px){
-    .hero-grid{grid-template-columns:1fr;gap:40px}
-    h1{font-size:34px}
-    .steps,.grid,.vs{grid-template-columns:1fr}
-    .nav nav{display:none}
-    .meaning-grid{grid-template-columns:1fr;text-align:center}
-    .meaning img{margin:0 auto}
-    section{padding:52px 0}
-  }
+:root{
+  --yellow:#FFD600;--ink:#101114;--gray:#90939B;--paper:#F5F5F5;
+  --dark-card:#17181c;--dark-line:#26272d;--light-line:#e4e4e7;
+  --muted-dark:#c9c9cf;--muted-light:#55565e;
+  --red:#ff4d4d;--orange:#ff8a00;--amber:#FFD600;--lime:#a8c256;--green:#2fbf71;
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.9;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.fill{fill:currentColor;stroke:none}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;background:rgba(16,17,20,.94);backdrop-filter:blur(10px);color:var(--paper);border-bottom:1px solid var(--dark-line)}
+.nav{display:flex;align-items:center;gap:16px;padding:13px 0}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:900;font-size:21px;letter-spacing:.6px}
+.brand img{width:40px;height:40px;border-radius:10px}
+.brand small{display:block;font-size:11px;font-weight:400;color:var(--gray);letter-spacing:0;line-height:1.5}
+.nav nav{margin-inline-start:auto;display:flex;gap:26px;font-size:14.5px}
+.nav nav a{text-decoration:none;color:#d8d8dc}
+.nav nav a:hover{color:var(--yellow)}
+.nav .cta{background:var(--yellow);color:var(--ink);font-weight:800;padding:9px 20px;border-radius:999px;text-decoration:none;font-size:14.5px;display:inline-flex;align-items:center;gap:8px}
+.nav .cta:hover{background:#ffe14d}
+.nav .cta svg{width:17px;height:17px}
+
+/* ---------- hero ---------- */
+.hero{background:var(--ink);color:var(--paper);padding:78px 0 88px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:56px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--dark-line);color:var(--gray);border-radius:999px;padding:5px 15px;font-size:13px;margin-bottom:22px}
+.badge svg{width:15px;height:15px;color:var(--yellow)}
+.badge b{color:var(--yellow);font-weight:700}
+h1{font-size:50px;line-height:1.32;margin:0 0 18px;font-weight:900;letter-spacing:-.5px}
+h1 .y{color:var(--yellow)}
+.lead{color:var(--muted-dark);font-size:18px;margin:0 0 32px;max-width:580px}
+.downloads{display:flex;flex-wrap:wrap;gap:11px;margin-bottom:16px}
+.dl{display:inline-flex;align-items:center;gap:11px;text-decoration:none;font-weight:700;font-size:15px;padding:11px 18px;border-radius:15px;border:1.5px solid var(--dark-line);color:var(--paper);background:var(--dark-card)}
+.dl:hover{border-color:var(--yellow);color:var(--yellow)}
+.dl.primary{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.dl.primary:hover{background:#ffe14d;color:var(--ink)}
+.dl svg{width:22px;height:22px}
+.dl .t{display:flex;flex-direction:column;line-height:1.35;text-align:right}
+.dl .t small{font-size:11px;font-weight:400;color:var(--gray)}
+.dl.primary .t small{color:#5c5200}
+.hero-note{color:var(--gray);font-size:13.5px;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hero-note svg{width:15px;height:15px;color:var(--yellow)}
+.hero-note a{color:var(--yellow);text-decoration:none}
+.hero-note a:hover{text-decoration:underline}
+
+/* ---------- phone mockup ---------- */
+.phone{width:312px;max-width:100%;margin:0 auto;background:#000;border:1px solid var(--dark-line);border-radius:42px;padding:16px 13px 22px;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.phone .notch{width:92px;height:5px;border-radius:99px;background:#2a2b31;margin:2px auto 16px}
+.phone-head{display:flex;align-items:center;gap:9px;padding:0 6px 14px}
+.phone-head img{width:32px;height:32px;border-radius:9px}
+.phone-head b{font-size:15px;letter-spacing:.4px;line-height:1.4}
+.phone-head span{display:block;font-size:10.5px;color:var(--gray);line-height:1.4}
+.phone-head .hbtns{margin-inline-start:auto;display:flex;gap:7px;color:var(--gray)}
+.phone-head .hbtns span{width:30px;height:30px;border:1px solid var(--dark-line);border-radius:9px;display:flex;align-items:center;justify-content:center}
+.phone-head .hbtns svg{width:15px;height:15px}
+.pcard{background:var(--dark-card);border:1px solid var(--dark-line);border-radius:17px;padding:14px 15px;margin-bottom:11px}
+.pcard .row{display:flex;align-items:center;gap:9px}
+.ava{width:35px;height:35px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}
+.ava svg{width:18px;height:18px}
+.pcard .name{font-weight:800;font-size:14.5px}
+.pcard .when{margin-inline-start:auto;font-size:11.5px;color:var(--gray);border:1px solid var(--dark-line);border-radius:999px;padding:1px 10px}
+.pcard .time{font-size:23px;font-weight:900;margin:7px 0 2px;line-height:1.5}
+.pcard .time small{font-size:12px;font-weight:400;color:var(--gray)}
+.bar{height:6px;border-radius:99px;background:#26272d;overflow:hidden;margin:9px 0 7px}
+.bar i{display:block;height:100%;border-radius:99px}
+.pcard .left{font-size:12px;color:var(--muted-dark);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pcard .left .cd{display:inline-flex;align-items:center;gap:6px}
+.pcard .left svg{width:14px;height:14px;color:var(--gray)}
+.chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.chip{font-size:10.5px;border:1px solid var(--dark-line);color:var(--gray);border-radius:999px;padding:2px 10px;display:inline-flex;align-items:center;gap:5px}
+.chip svg{width:11px;height:11px}
+.chip.on{background:var(--yellow);border-color:var(--yellow);color:var(--ink);font-weight:800}
+.pcard .okline{display:flex;align-items:center;gap:8px;color:var(--green);font-weight:700;font-size:14px;margin:8px 0 2px}
+.pcard .okline svg{width:17px;height:17px}
+.pcard .upd{font-size:11.5px;color:var(--gray)}
+
+/* ---------- sections ---------- */
+section{padding:86px 0}
+.sec-head{text-align:center;max-width:660px;margin:0 auto 50px}
+.kicker{color:#a88900;font-weight:800;font-size:13.5px;letter-spacing:.2px;display:inline-flex;align-items:center;gap:8px}
+.kicker svg{width:16px;height:16px}
+.sec-head h2{font-size:33px;margin:8px 0 12px;font-weight:900;line-height:1.45}
+.sec-head p{color:var(--muted-light);margin:0;font-size:16px}
+.dark{background:var(--ink);color:var(--paper)}
+.dark .sec-head p{color:var(--gray)}
+.dark .kicker{color:var(--yellow)}
+.white{background:#fff}
+.paper{background:var(--paper)}
+
+/* showcase rows */
+.show{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.show.rev .txt{order:2}
+.show .txt .kicker{margin-bottom:4px}
+.show h2{font-size:30px;font-weight:900;margin:6px 0 14px;line-height:1.5}
+.show .txt>p{color:var(--muted-light);font-size:16px;margin:0 0 20px}
+.dark .show .txt>p{color:var(--muted-dark)}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:15px}
+.ticks li{display:flex;gap:11px;align-items:flex-start}
+.ticks .tk{width:24px;height:24px;border-radius:8px;background:var(--yellow);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none;margin-top:3px}
+.ticks .tk svg{width:14px;height:14px;stroke-width:2.6}
+.visual{border-radius:var(--radius);padding:26px;min-height:340px;display:flex;flex-direction:column;justify-content:center}
+.visual.on-light{background:#fff;border:1px solid var(--light-line);box-shadow:0 18px 44px rgba(16,17,20,.07)}
+.visual.on-dark{background:var(--dark-card);border:1px solid var(--dark-line)}
+.visual.on-paper{background:var(--paper);border:1px solid var(--light-line)}
+
+/* map visual */
+.mapbox{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--light-line);background:#eef0ea}
+.mapbox svg{display:block;width:100%;height:auto}
+.pin{position:absolute;transform:translate(50%,-100%);display:flex;flex-direction:column;align-items:center}
+.pin .dot{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(16,17,20,.28)}
+.pin .dot svg{transform:rotate(45deg);width:16px;height:16px;color:var(--ink)}
+.pin .lbl{margin-top:5px;background:var(--ink);color:var(--paper);font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.saved-row{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+.saved{display:inline-flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--light-line);border-radius:999px;padding:6px 14px 6px 8px;font-size:13px;font-weight:700}
+.saved .ava{width:26px;height:26px;border-radius:8px}
+.saved .ava svg{width:14px;height:14px}
+
+/* stacked cards visual */
+.stack{display:grid;gap:13px}
+.scard{background:#fff;border:1px solid var(--light-line);border-radius:17px;padding:15px 17px;box-shadow:0 12px 30px rgba(16,17,20,.06)}
+.scard .row{display:flex;align-items:center;gap:10px}
+.scard .name{font-weight:800;font-size:15px}
+.scard .when{margin-inline-start:auto;font-size:11.5px;color:var(--muted-light);border:1px solid var(--light-line);border-radius:999px;padding:1px 10px}
+.scard .time{font-size:22px;font-weight:900;line-height:1.55;margin-top:5px}
+.scard .time small{font-size:12px;font-weight:400;color:var(--muted-light)}
+.scard .bar{background:#ececef}
+.scard .left{font-size:12px;color:var(--muted-light);display:flex;justify-content:space-between}
+.scard.offset{margin-inline-start:34px}
+.scard.offset2{margin-inline-start:68px}
+
+/* timeline visual */
+.timeline{display:flex;align-items:flex-start;justify-content:space-between;position:relative;margin:8px 6px 30px}
+.timeline::before{content:"";position:absolute;top:21px;right:8%;left:8%;height:2px;background:var(--dark-line)}
+.tl{position:relative;text-align:center;z-index:1}
+.tl .node{width:44px;height:44px;border-radius:50%;background:var(--ink);border:2px solid var(--dark-line);color:var(--gray);display:flex;align-items:center;justify-content:center;margin:0 auto 9px}
+.tl .node svg{width:19px;height:19px}
+.tl.hot .node{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.tl b{display:block;font-size:16px}
+.tl span{font-size:12px;color:var(--gray)}
+.notif{display:flex;gap:13px;background:var(--ink);border:1px solid var(--dark-line);border-radius:17px;padding:15px 17px;align-items:flex-start}
+.notif img{width:38px;height:38px;border-radius:10px;flex:none}
+.notif .nt{font-weight:800;font-size:14.5px;display:flex;gap:9px;align-items:baseline}
+.notif .nt time{font-size:11px;color:var(--gray);font-weight:400;margin-inline-start:auto}
+.notif p{margin:2px 0 0;color:var(--muted-dark);font-size:13.5px}
+.notif + .notif{margin-top:12px}
+.notif .nic{width:38px;height:38px;border-radius:10px;background:var(--yellow);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none}
+.notif .nic svg{width:19px;height:19px}
+.notif.warn .nic{background:var(--orange);color:#fff}
+.notif.crit .nic{background:var(--red);color:#fff}
+.toggle-row{display:flex;align-items:center;gap:10px;background:var(--ink);border:1px solid var(--dark-line);border-radius:14px;padding:11px 15px;margin-top:12px;font-size:13.5px}
+.toggle-row .ava{width:30px;height:30px;border-radius:9px}
+.toggle-row .ava svg{width:15px;height:15px}
+.toggle-row b{font-size:14px}
+.toggle-row .chips{margin:0;margin-inline-start:auto}
+
+/* offline visual */
+.offline-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.offline-head .wic{width:52px;height:52px;border-radius:16px;background:var(--ink);color:var(--yellow);display:flex;align-items:center;justify-content:center}
+.offline-head .wic svg{width:25px;height:25px}
+.offline-head b{font-size:16px;display:block;line-height:1.5}
+.offline-head span{font-size:13px;color:var(--muted-light)}
+
+/* countdown scale */
+.scale{height:16px;border-radius:99px;background:linear-gradient(to left,var(--red),var(--orange) 22%,var(--amber) 45%,var(--lime) 70%,var(--green));margin:16px 0 10px}
+.scale-marks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted-light);text-align:center}
+.scale-marks b{display:block;color:var(--ink);font-size:13px}
+.cd-rows{display:grid;gap:15px;margin-top:30px}
+.cd-row{display:grid;grid-template-columns:118px 1fr 92px;gap:14px;align-items:center;font-size:13.5px}
+.cd-row .bar{margin:0;background:#ececef;height:9px}
+.cd-row .lab{font-weight:700;display:flex;align-items:center;gap:7px}
+.cd-row .lab i{width:10px;height:10px;border-radius:50%;flex:none}
+.cd-row .val{color:var(--muted-light);text-align:left}
+
+/* comparison */
+.cmp{max-width:920px;margin:0 auto;border:1px solid var(--dark-line);border-radius:var(--radius);overflow:hidden;background:var(--dark-card)}
+.cmp table{width:100%;border-collapse:collapse;font-size:15px}
+.cmp th,.cmp td{padding:17px 22px;text-align:right;vertical-align:middle}
+.cmp thead th{font-size:16px;border-bottom:1px solid var(--dark-line)}
+.cmp thead th .th-in{display:flex;align-items:center;gap:10px}
+.cmp thead img{width:30px;height:30px;border-radius:8px}
+.cmp thead svg{width:22px;height:22px;color:var(--gray)}
+.cmp tbody tr + tr td{border-top:1px solid var(--dark-line)}
+.cmp td.feat{color:var(--muted-dark);width:44%}
+.cmp td .cell{display:flex;align-items:center;gap:10px}
+.cmp .st{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.cmp .st svg{width:13px;height:13px;stroke-width:2.8}
+.cmp .st.no{background:rgba(255,77,77,.14);color:var(--red)}
+.cmp .st.yes{background:rgba(47,191,113,.16);color:var(--green)}
+.cmp td.dim{color:var(--gray)}
+
+/* meaning */
+.meaning-grid{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center;max-width:860px;margin:0 auto}
+.meaning-grid>img{width:168px;height:168px;border-radius:36px}
+.meaning h2{margin:0 0 12px;font-size:29px;font-weight:900}
+.meaning p{margin:0;color:var(--muted-light);font-size:16px}
+.meaning .parts{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.part{border:1px solid var(--light-line);border-radius:15px;padding:11px 18px;background:var(--paper)}
+.part b{font-size:17px;letter-spacing:.5px}
+.part span{display:block;font-size:12.5px;color:var(--muted-light)}
+
+/* faq */
+.faq{max-width:800px;margin:0 auto;display:grid;gap:12px}
+details{background:#fff;border:1px solid var(--light-line);border-radius:16px;padding:2px 22px}
+summary{cursor:pointer;font-weight:800;padding:16px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:15.5px}
+summary::-webkit-details-marker{display:none}
+summary .chev{width:26px;height:26px;border-radius:8px;background:var(--paper);display:flex;align-items:center;justify-content:center;flex:none;color:#a88900}
+summary .chev svg{width:15px;height:15px}
+details[open] summary .chev{background:var(--yellow);color:var(--ink);transform:rotate(180deg)}
+details p{margin:0 0 18px;color:var(--muted-light);font-size:14.5px}
+
+/* final + footer */
+.final{background:var(--yellow);color:var(--ink);text-align:center}
+.final>div>img{width:88px;height:88px;border-radius:22px;margin-bottom:18px}
+.final h2{font-size:35px;margin:0 0 12px;font-weight:900}
+.final p{margin:0 auto 30px;max-width:540px;color:#3d3a1a;font-size:16.5px}
+.final .downloads{justify-content:center}
+.final .dl{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.final .dl:hover{color:var(--yellow);border-color:var(--ink)}
+.final .dl .t small{color:var(--gray)}
+footer{background:var(--ink);color:var(--gray);padding:40px 0 34px;font-size:13.5px}
+.foot{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.foot .brand{font-size:17px;color:var(--paper)}
+.foot .brand img{width:32px;height:32px}
+.foot a{color:#d8d8dc;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.foot a svg{width:15px;height:15px}
+.foot a:hover{color:var(--yellow)}
+.foot .sp{margin-inline-start:auto}
+.disclaimer{margin-top:18px;padding-top:18px;border-top:1px solid var(--dark-line);line-height:1.95}
+
+@media (max-width:900px){
+  .hero-grid,.show{grid-template-columns:1fr;gap:44px}
+  .show.rev .txt{order:0}
+  h1{font-size:36px}
+  section{padding:60px 0}
+  .nav nav{display:none}
+  .meaning-grid{grid-template-columns:1fr;text-align:center}
+  .meaning-grid>img{margin:0 auto}
+  .meaning .parts{justify-content:center}
+  .scard.offset,.scard.offset2{margin-inline-start:0}
+  .cmp th,.cmp td{padding:14px 15px;font-size:13.5px}
+  .cd-row{grid-template-columns:96px 1fr 76px}
+}
 </style>
 </head>
 <body>
+
+<!-- ===== SVG icon sprite (all icons are inline SVG, no emoji) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-android" viewBox="0 0 24 24"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22a11.6 11.6 0 0 0-9.84 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z"/></symbol>
+    <symbol id="i-windows" viewBox="0 0 24 24"><path d="M3 5.6 10.4 4.6v7H3Zm0 12.8 7.4 1v-7H3Zm8.8 1.2L21 20.9v-8.3h-9.2Zm0-15.2L21 3.1v8.5h-9.2Z"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24"><path d="M16.36 12.76c.03 2.89 2.53 3.85 2.56 3.86-.02.07-.4 1.37-1.32 2.72-.8 1.16-1.63 2.31-2.93 2.33-1.28.02-1.69-.76-3.15-.76-1.46 0-1.91.74-3.11.79-1.25.05-2.2-1.24-3-2.4C3.77 17.3 2.53 12.7 4.4 10.36a4.6 4.6 0 0 1 3.9-2.33c1.22-.02 2.37.82 3.11.82.75 0 2.14-1.01 3.61-.86.61.03 2.34.25 3.45 1.87-.09.06-2.06 1.2-2.11 3.9ZM13.9 6.4c.66-.8 1.1-1.91.98-3.02-.95.04-2.1.63-2.78 1.43-.61.71-1.15 1.85-1 2.94 1.06.08 2.14-.54 2.8-1.35Z"/></symbol>
+    <symbol id="i-linux" viewBox="0 0 24 24"><path d="M12.5 2.5c-1.9 0-3 1.6-3 3.6 0 .7.1 1.3.2 1.9C7.6 9.2 6 11.3 6 14.2c0 1 .2 2 .6 2.8-.5.6-.9 1.4-.9 2.2 0 1.2.9 2.3 2.3 2.3.6 0 1.2-.2 1.7-.6.8.4 1.7.6 2.6.6s1.8-.2 2.6-.6c.5.4 1.1.6 1.7.6 1.4 0 2.3-1.1 2.3-2.3 0-.8-.4-1.6-.9-2.2.4-.8.6-1.8.6-2.8 0-2.9-1.6-5-3.7-6.2.1-.6.2-1.2.2-1.9 0-2-1.1-3.6-3-3.6h-.6Zm-1.7 5.6a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm3.4 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm-2.2 3.6h2c-.3.8-1 1.3-1 1.3s-.7-.5-1-1.3Z"/></symbol>
+    <symbol id="i-iphone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.6 5.2h2.8"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5S5 15.6 5 10a7 7 0 0 1 14 0c0 5.6-7 11.5-7 11.5Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 15.5v-5a6 6 0 1 0-12 0v5L4.5 18h15Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 2"/></symbol>
+    <symbol id="i-wifioff" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M5.6 9.2A15 15 0 0 1 12 6.8c2.4 0 4.7.7 6.7 2"/><path d="M8.5 13a9.4 9.4 0 0 1 3.5-1.2c1.2 0 2.4.3 3.5.9"/><path d="M12 17.6h.01" stroke-width="2.8"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.5 9 4.6-9 4.6-9-4.6Z"/><path d="m3.6 12.6 8.4 4.3 8.4-4.3"/><path d="m3.6 16.6 8.4 4.3 8.4-4.3"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.6v5.2c0 4.6 3 7.9 7 9.7 4-1.8 7-5.1 7-9.7V5.6Z"/><path d="m9 11.6 2.1 2.1 3.9-4.2"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2.8 4.8 13.4H11L9.6 21.2l8.6-10.8h-6.4Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m4 11 8-7 8 7"/><path d="M6 9.4V20h12V9.4"/><path d="M9.8 20v-5.4h4.4V20"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7.6" width="18" height="12" rx="2.4"/><path d="M9 7.6V6a3 3 0 0 1 3-3 3 3 0 0 1 3 3v1.6"/><path d="M3 12.8h18"/></symbol>
+    <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.6 6.6v10.8M3.6 9v6M17.4 6.6v10.8M20.4 9v6M6.6 12h10.8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.6 5 5L19.5 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10.6"/><path d="m6.8 10.4 5.2 5 5.2-5"/><path d="M4.5 20h15"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m9 4.5-5.5 2v13L9 17.5l6 2 5.5-2v-13L15 6.5Z"/><path d="M9 4.5v13M15 6.5v13"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.4 3.8v4.4H16"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.6"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M3.2 12h17.6M12 3.2c2.4 2.5 3.6 5.5 3.6 8.8s-1.2 6.3-3.6 8.8c-2.4-2.5-3.6-5.5-3.6-8.8S9.6 5.7 12 3.2Z"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 19a9.5 9.5 0 1 1 15 0"/><path d="M12 15.5 15.8 9"/><circle cx="12" cy="15.5" r="1.3"/></symbol>
+  </defs>
+</svg>
 
 <header>
   <div class="wrap nav">
@@ -130,43 +299,48 @@
       <span>OFFSOO<small>پیش از تاریکی، باخبر شو</small></span>
     </a>
     <nav>
-      <a href="#how">چطور کار می‌کند؟</a>
       <a href="#features">امکانات</a>
+      <a href="#compare">مقایسه با سامانه</a>
       <a href="#faq">پرسش‌های پرتکرار</a>
     </nav>
-    <a class="cta" href="#download">دانلود رایگان</a>
+    <a class="cta" href="#download"><svg class="ic"><use href="#i-download"/></svg>دانلود رایگان</a>
   </div>
 </header>
 
 <div class="hero" id="download">
   <div class="wrap hero-grid">
     <div>
-      <span class="badge">⚡ فقط برای استان <b>مازندران</b> · کاملاً رایگان</span>
+      <span class="badge"><svg class="ic"><use href="#i-zap"/></svg>فقط برای استان <b>مازندران</b> · کاملاً رایگان · بدون ثبت‌نام</span>
       <h1>برنامه‌ی خاموشی خونه‌ت رو<br>قبل از تاریکی <span class="y">بدون</span></h1>
-      <p class="lead">موقعیت‌هات رو یک بار روی نقشه انتخاب و ذخیره کن؛ آف‌سو هر شب برنامه‌ی خاموشی فردا رو خودش بررسی می‌کنه، خبرت می‌کنه و قبل از قطعی هم هشدار می‌ده. دیگه لازم نیست هر بار وارد سامانه‌ی رسمی بشی و موقعیت رو از اول وارد کنی.</p>
+      <p class="lead">موقعیت‌هات رو یک بار روی نقشه انتخاب و ذخیره کن؛ آف‌سو هر شب برنامه‌ی خاموشی فردا رو خودش بررسی می‌کنه، خبرت می‌کنه و قبل از قطعی هم هشدار می‌ده. دیگه لازم نیست هر بار وارد سامانه‌ی رسمی بشی و موقعیت رو از اول پیدا کنی.</p>
       <div class="downloads">
         <a class="dl primary" data-platform="android" href="#">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22a11.6 11.6 0 0 0-9.84 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z"/></svg>
-          دانلود اندروید
+          <svg class="ic fill"><use href="#i-android"/></svg>
+          <span class="t">دانلود اندروید<small>فایل APK · فقط ۸۷ کیلوبایت</small></span>
         </a>
         <a class="dl" data-platform="windows" href="#">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.6 10.4 4.6v7H3Zm0 12.8 7.4 1v-7H3Zm8.8 1.2L21 20.9v-8.3h-9.2Zm0-15.2L21 3.1v8.5h-9.2Z"/></svg>
-          ویندوز
+          <svg class="ic fill"><use href="#i-windows"/></svg>
+          <span class="t">ویندوز<small>نصب‌کننده · ۱٫۹ مگابایت</small></span>
         </a>
         <a class="dl" data-platform="macos" href="#">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.36 12.76c.03 2.89 2.53 3.85 2.56 3.86-.02.07-.4 1.37-1.32 2.72-.8 1.16-1.63 2.31-2.93 2.33-1.28.02-1.69-.76-3.15-.76-1.46 0-1.91.74-3.11.79-1.25.05-2.2-1.24-3-2.4C3.77 17.3 2.53 12.7 4.4 10.36a4.6 4.6 0 0 1 3.9-2.33c1.22-.02 2.37.82 3.11.82.75 0 2.14-1.01 3.61-.86.61.03 2.34.25 3.45 1.87-.09.06-2.06 1.2-2.11 3.9ZM13.9 6.4c.66-.8 1.1-1.91.98-3.02-.95.04-2.1.63-2.78 1.43-.61.71-1.15 1.85-1 2.94 1.06.08 2.14-.54 2.8-1.35Z"/></svg>
-          مک
+          <svg class="ic fill"><use href="#i-apple"/></svg>
+          <span class="t">مک<small>فایل dmg · ۲٫۶ مگابایت</small></span>
         </a>
         <a class="dl" data-platform="linux" href="#">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 2.5c-1.9 0-3 1.6-3 3.6 0 .7.1 1.3.2 1.9C7.6 9.2 6 11.3 6 14.2c0 1 .2 2 .6 2.8-.5.6-.9 1.4-.9 2.2 0 1.2.9 2.3 2.3 2.3.6 0 1.2-.2 1.7-.6.8.4 1.7.6 2.6.6s1.8-.2 2.6-.6c.5.4 1.1.6 1.7.6 1.4 0 2.3-1.1 2.3-2.3 0-.8-.4-1.6-.9-2.2.4-.8.6-1.8.6-2.8 0-2.9-1.6-5-3.7-6.2.1-.6.2-1.2.2-1.9 0-2-1.1-3.6-3-3.6h-.6Zm-1.7 5.6a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm3.4 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm-2.2 3.6h2c-.3.8-1 1.3-1 1.3s-.7-.5-1-1.3Z"/></svg>
-          لینوکس
+          <svg class="ic fill"><use href="#i-linux"/></svg>
+          <span class="t">لینوکس<small>بسته‌ی deb · ۳٫۱ مگابایت</small></span>
         </a>
         <a class="dl" data-platform="iphone" href="#">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.36 12.76c.03 2.89 2.53 3.85 2.56 3.86-.02.07-.4 1.37-1.32 2.72-.8 1.16-1.63 2.31-2.93 2.33-1.28.02-1.69-.76-3.15-.76-1.46 0-1.91.74-3.11.79-1.25.05-2.2-1.24-3-2.4C3.77 17.3 2.53 12.7 4.4 10.36a4.6 4.6 0 0 1 3.9-2.33c1.22-.02 2.37.82 3.11.82.75 0 2.14-1.01 3.61-.86.61.03 2.34.25 3.45 1.87-.09.06-2.06 1.2-2.11 3.9ZM13.9 6.4c.66-.8 1.1-1.91.98-3.02-.95.04-2.1.63-2.78 1.43-.61.71-1.15 1.85-1 2.94 1.06.08 2.14-.54 2.8-1.35Z"/></svg>
-          آیفون (راهنمای میان‌بُر)
+          <svg class="ic"><use href="#i-iphone"/></svg>
+          <span class="t">آیفون<small>راهنمای میان‌بُر Shortcuts</small></span>
         </a>
       </div>
-      <p class="hero-note">داده‌ها مستقیم از <a href="https://khamooshi.maztozi.ir/" target="_blank" rel="noopener">سامانه‌ی رسمی خاموشی مازندران</a> گرفته می‌شن · <a href="https://github.com/Amir3M/barq" target="_blank" rel="noopener">کد منبع در گیت‌هاب</a></p>
+      <p class="hero-note">
+        <svg class="ic"><use href="#i-shield"/></svg>
+        داده‌ها مستقیم از <a href="https://khamooshi.maztozi.ir/" target="_blank" rel="noopener">سامانه‌ی رسمی خاموشی مازندران</a> گرفته می‌شن
+        <span>·</span>
+        <a href="https://github.com/Amir3M/barq" target="_blank" rel="noopener">کد منبع در گیت‌هاب</a>
+      </p>
     </div>
 
     <div class="phone" aria-hidden="true">
@@ -174,179 +348,494 @@
       <div class="phone-head">
         <img src="icon.png" alt="">
         <div><b>OFFSOO</b><span>پیش از تاریکی، باخبر شو</span></div>
+        <div class="hbtns">
+          <span><svg class="ic"><use href="#i-refresh"/></svg></span>
+          <span><svg class="ic"><use href="#i-moon"/></svg></span>
+          <span><svg class="ic"><use href="#i-bell"/></svg></span>
+        </div>
       </div>
       <div class="pcard">
-        <div class="row"><span class="ava" style="background:#FFD600">🏠</span><span class="name">خانه</span><span class="when">فردا</span></div>
-        <div class="time">۱۱:۰۰ <small>تا حدود ۱۳:۰۰</small></div>
+        <div class="row">
+          <span class="ava" style="background:#FFD600"><svg class="ic"><use href="#i-home"/></svg></span>
+          <span class="name">خانه</span><span class="when">فردا</span>
+        </div>
+        <div class="time">۱۱:۰۰ <small>تا حدود ۱۳:۰۰ · برنامه‌ریزی‌شده</small></div>
         <div class="bar"><i style="width:72%;background:var(--green)"></i></div>
-        <div class="left"><span>⏳ ۴ ساعت و ۲۰ دقیقه تا خاموشی</span><span>برنامه‌ریزی‌شده</span></div>
-        <div class="chips"><span class="chip on">اعلان شبانه</span><span class="chip on">۳۰ دقیقه قبل</span><span class="chip on">۲ دقیقه قبل</span></div>
+        <div class="left">
+          <span class="cd"><svg class="ic"><use href="#i-clock"/></svg>۴ ساعت و ۲۰ دقیقه تا خاموشی</span>
+        </div>
+        <div class="chips">
+          <span class="chip on"><svg class="ic"><use href="#i-bell"/></svg>شبانه</span>
+          <span class="chip on">۳۰ دقیقه قبل</span>
+          <span class="chip on">۲ دقیقه قبل</span>
+        </div>
       </div>
       <div class="pcard">
-        <div class="row"><span class="ava" style="background:#2fbf71">💼</span><span class="name">محل کار</span><span class="when">امروز</span></div>
-        <div class="time">۱۵:۰۰ <small>تا حدود ۱۷:۰۰</small></div>
+        <div class="row">
+          <span class="ava" style="background:#2fbf71"><svg class="ic"><use href="#i-briefcase"/></svg></span>
+          <span class="name">محل کار</span><span class="when">امروز</span>
+        </div>
+        <div class="time">۱۵:۰۰ <small>تا حدود ۱۷:۰۰ · برنامه‌ریزی‌شده</small></div>
         <div class="bar"><i style="width:18%;background:var(--orange)"></i></div>
-        <div class="left"><span>⏳ ۵۲ دقیقه تا خاموشی</span><span>برنامه‌ریزی‌شده</span></div>
-        <div class="chips"><span class="chip on">اعلان شبانه</span><span class="chip on">۳۰ دقیقه قبل</span><span class="chip">۲ دقیقه قبل</span></div>
+        <div class="left">
+          <span class="cd"><svg class="ic"><use href="#i-clock"/></svg>۵۲ دقیقه تا خاموشی</span>
+        </div>
+        <div class="chips">
+          <span class="chip on"><svg class="ic"><use href="#i-bell"/></svg>شبانه</span>
+          <span class="chip on">۳۰ دقیقه قبل</span>
+          <span class="chip">۲ دقیقه قبل</span>
+        </div>
       </div>
       <div class="pcard">
-        <div class="row"><span class="ava" style="background:#90939B">🏋️</span><span class="name">باشگاه</span><span class="when">فردا</span></div>
-        <div class="time" style="font-size:15px;color:var(--green)">خاموشی ثبت‌شده‌ای در پیش نیست ✓</div>
+        <div class="row">
+          <span class="ava" style="background:#90939B"><svg class="ic"><use href="#i-dumbbell"/></svg></span>
+          <span class="name">باشگاه</span><span class="when">فردا</span>
+        </div>
+        <div class="okline"><svg class="ic"><use href="#i-check"/></svg>خاموشی ثبت‌شده‌ای در پیش نیست</div>
         <div class="bar"><i style="width:100%;background:var(--green)"></i></div>
-        <div class="left"><span>آخرین به‌روزرسانی: دیشب ۲۱:۰۴</span></div>
+        <div class="upd">آخرین به‌روزرسانی: دیشب ساعت ۲۱:۰۴ به وقت تهران</div>
       </div>
     </div>
   </div>
 </div>
 
-<section id="how">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="kicker">در سه قدم</span>
-      <h2>چطور کار می‌کند؟</h2>
-      <p>یک بار تنظیمش کن؛ بعد از اون، آف‌سو خودش هر شب برنامه‌ی فردا رو چک می‌کنه.</p>
+<!-- ===== 1) Saved locations on map ===== -->
+<section class="paper" id="features">
+  <div class="wrap show">
+    <div class="txt">
+      <span class="kicker"><svg class="ic"><use href="#i-map"/></svg>موقعیت‌های ذخیره‌شده</span>
+      <h2>یک بار روی نقشه انتخاب کن،<br>برای همیشه ذخیره‌ست</h2>
+      <p>خونه، محل کار، خونه‌ی پدر و مادر یا هر جای دیگه‌ای در مازندران رو روی نقشه مشخص کن. آف‌سو فیدر برق اون نقطه رو پیدا و ذخیره می‌کنه؛ از اون به بعد برنامه‌ی خاموشی همون نقطه همیشه جلوی چشمته، بدون اینکه هر بار وارد سامانه‌ی رسمی بشی و موقعیت رو از اول پیدا کنی.</p>
+      <ul class="ticks">
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>انتخاب نقطه روی نقشه‌ی مازندران یا با موقعیت فعلی گوشی</li>
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>اسم، آیکن و رنگ دلخواه برای هر موقعیت</li>
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>بدون حساب کاربری؛ موقعیت‌ها فقط روی دستگاه خودت ذخیره می‌شن</li>
+      </ul>
     </div>
-    <div class="steps">
-      <div class="step"><div class="num">۱</div><h3>موقعیتت رو روی نقشه انتخاب کن</h3>
-        <p>خونه، محل کار، باشگاه یا هر جای دیگه‌ای در مازندران رو روی نقشه مشخص کن و براش اسم، آیکن و رنگ بذار. موقعیت ذخیره می‌شه و دیگه هر بار از اول واردش نمی‌کنی.</p></div>
-      <div class="step"><div class="num">۲</div><h3>هر شب برنامه‌ی فردا رو بگیر</h3>
-        <p>آف‌سو ساعت‌های ۲۱، ۲۲ و ۲۳ به وقت تهران در پس‌زمینه سامانه‌ی رسمی رو بررسی می‌کنه؛ به محض اینکه برنامه‌ی فردا منتشر بشه، با اعلان خبرت می‌کنه.</p></div>
-      <div class="step"><div class="num">۳</div><h3>قبل از قطعی هشدار بگیر</h3>
-        <p>برای هر موقعیت جدا انتخاب کن: هشدار ۳۰ دقیقه قبل و ۲ دقیقه قبل از خاموشی. نوار شمارش معکوس روی کارت هم نشون می‌ده چقدر تا قطعی مونده.</p></div>
+    <div class="visual on-light" aria-hidden="true">
+      <div class="mapbox">
+        <svg viewBox="0 0 520 320" role="img" aria-label="نقشه‌ی نمونه">
+          <rect width="520" height="320" fill="#eef0ea"/>
+          <path d="M0 52 C120 30 260 66 520 34 L520 0 L0 0 Z" fill="#cfe3ee"/>
+          <path d="M0 52 C120 30 260 66 520 34" fill="none" stroke="#a9c8dc" stroke-width="3"/>
+          <g stroke="#ffffff" stroke-width="13" stroke-linecap="round">
+            <path d="M-10 250 C140 210 300 240 530 180" fill="none"/>
+            <path d="M90 330 C120 230 110 140 170 60" fill="none"/>
+            <path d="M330 330 C320 240 360 150 430 70" fill="none"/>
+            <path d="M-10 140 C150 120 340 150 530 110" fill="none"/>
+          </g>
+          <g stroke="#f3d34a" stroke-width="4" stroke-linecap="round" fill="none">
+            <path d="M-10 250 C140 210 300 240 530 180"/>
+            <path d="M90 330 C120 230 110 140 170 60"/>
+          </g>
+          <g fill="#dde5d8">
+            <rect x="196" y="160" width="86" height="52" rx="10"/>
+            <rect x="36" y="76" width="64" height="42" rx="10"/>
+            <rect x="392" y="196" width="78" height="48" rx="10"/>
+          </g>
+          <g fill="#d8d8dc">
+            <rect x="210" y="96" width="34" height="24" rx="4"/>
+            <rect x="258" y="96" width="26" height="24" rx="4"/>
+            <rect x="210" y="128" width="26" height="20" rx="4"/>
+            <rect x="452" y="128" width="30" height="22" rx="4"/>
+            <rect x="120" y="262" width="34" height="24" rx="4"/>
+            <rect x="164" y="262" width="24" height="24" rx="4"/>
+          </g>
+        </svg>
+        <span class="pin" style="right:58%;top:52%">
+          <span class="dot" style="background:#FFD600"><svg class="ic"><use href="#i-home"/></svg></span>
+          <span class="lbl">خانه</span>
+        </span>
+        <span class="pin" style="right:24%;top:66%">
+          <span class="dot" style="background:#2fbf71"><svg class="ic"><use href="#i-briefcase"/></svg></span>
+          <span class="lbl">محل کار</span>
+        </span>
+        <span class="pin" style="right:80%;top:38%">
+          <span class="dot" style="background:#90939B"><svg class="ic"><use href="#i-dumbbell"/></svg></span>
+          <span class="lbl">باشگاه</span>
+        </span>
+      </div>
+      <div class="saved-row">
+        <span class="saved"><span class="ava" style="background:#FFD600"><svg class="ic"><use href="#i-home"/></svg></span>خانه · ذخیره‌شده</span>
+        <span class="saved"><span class="ava" style="background:#2fbf71"><svg class="ic"><use href="#i-briefcase"/></svg></span>محل کار · ذخیره‌شده</span>
+        <span class="saved"><span class="ava" style="background:#90939B"><svg class="ic"><use href="#i-dumbbell"/></svg></span>باشگاه · ذخیره‌شده</span>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="compare">
+<!-- ===== 2) Multiple locations ===== -->
+<section class="white">
+  <div class="wrap show rev">
+    <div class="txt">
+      <span class="kicker"><svg class="ic"><use href="#i-layers"/></svg>چند موقعیت همزمان</span>
+      <h2>همه‌ی جاهای مهمت،<br>در یک نگاه</h2>
+      <p>در سامانه‌ی رسمی باید هر موقعیت رو جدا جدا بررسی کنی. در آف‌سو همه‌ی کارت‌ها کنار همن و با یک به‌روزرسانی، برنامه‌ی خاموشی همه‌شون تازه می‌شه؛ خونه ساعت یازده، محل کار ساعت سه، باشگاه بدون خاموشی.</p>
+      <ul class="ticks">
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>کارت جدا برای هر موقعیت، با رنگ و آیکن خودش</li>
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>برنامه‌ی امروز و فردا با برچسب مشخص؛ اگه فردا هنوز منتشر نشده، امروز نشون داده می‌شه</li>
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>ساعت شروع و پایان تقریبی و محدوده‌ی خاموشی روی هر کارت</li>
+      </ul>
+    </div>
+    <div class="visual on-paper" aria-hidden="true">
+      <div class="stack">
+        <div class="scard">
+          <div class="row">
+            <span class="ava" style="background:#FFD600"><svg class="ic"><use href="#i-home"/></svg></span>
+            <span class="name">خانه</span><span class="when">فردا</span>
+          </div>
+          <div class="time">۱۱:۰۰ <small>تا حدود ۱۳:۰۰</small></div>
+          <div class="bar"><i style="width:72%;background:var(--green)"></i></div>
+          <div class="left"><span>۴ ساعت و ۲۰ دقیقه تا خاموشی</span><span>برنامه‌ریزی‌شده</span></div>
+        </div>
+        <div class="scard offset">
+          <div class="row">
+            <span class="ava" style="background:#2fbf71"><svg class="ic"><use href="#i-briefcase"/></svg></span>
+            <span class="name">محل کار</span><span class="when">امروز</span>
+          </div>
+          <div class="time">۱۵:۰۰ <small>تا حدود ۱۷:۰۰</small></div>
+          <div class="bar"><i style="width:18%;background:var(--orange)"></i></div>
+          <div class="left"><span>۵۲ دقیقه تا خاموشی</span><span>برنامه‌ریزی‌شده</span></div>
+        </div>
+        <div class="scard offset2">
+          <div class="row">
+            <span class="ava" style="background:#90939B"><svg class="ic"><use href="#i-dumbbell"/></svg></span>
+            <span class="name">باشگاه</span><span class="when">فردا</span>
+          </div>
+          <div class="time" style="font-size:16px;color:var(--green)">خاموشی ثبت‌شده‌ای در پیش نیست</div>
+          <div class="bar"><i style="width:100%;background:var(--green)"></i></div>
+          <div class="left"><span>بررسی شبانه انجام شده</span><span>بدون قطعی</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3) Nightly check ===== -->
+<section class="dark">
+  <div class="wrap show">
+    <div class="txt">
+      <span class="kicker"><svg class="ic"><use href="#i-moon"/></svg>بررسی شبانه</span>
+      <h2>برنامه‌ی فردا رو<br>قبل از خواب بدون</h2>
+      <p>برنامه‌ی خاموشی فردا معمولاً اواخر شب منتشر می‌شه. آف‌سو ساعت‌های ۲۱، ۲۲ و ۲۳ به وقت تهران در پس‌زمینه سامانه رو بررسی می‌کنه و به محض انتشار، با یک اعلان خبرت می‌کنه؛ بدون اینکه لازم باشه خودت یادت بمونه چک کنی.</p>
+      <ul class="ticks">
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>سه بررسی شبانه، فقط یک اعلان؛ تکراری نمی‌فرسته</li>
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>ساعت‌های بررسی از تنظیمات قابل انتخابن</li>
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>اگه برنامه‌ای ثبت نشده باشه، صریح می‌گه؛ قطعیِ نامشخص رو «بدون خاموشی» جا نمی‌زنه</li>
+      </ul>
+    </div>
+    <div class="visual on-dark" aria-hidden="true">
+      <div class="timeline">
+        <div class="tl hot">
+          <span class="node"><svg class="ic"><use href="#i-moon"/></svg></span>
+          <b>۲۱:۰۰</b><span>بررسی اول</span>
+        </div>
+        <div class="tl">
+          <span class="node"><svg class="ic"><use href="#i-refresh"/></svg></span>
+          <b>۲۲:۰۰</b><span>بررسی دوم</span>
+        </div>
+        <div class="tl">
+          <span class="node"><svg class="ic"><use href="#i-refresh"/></svg></span>
+          <b>۲۳:۰۰</b><span>بررسی سوم</span>
+        </div>
+      </div>
+      <div class="notif">
+        <img src="icon.png" alt="">
+        <div style="flex:1">
+          <div class="nt">OFFSOO <time>۲۱:۰۴</time></div>
+          <p>برنامه‌ی فردا منتشر شد؛ خانه: خاموشی ساعت ۱۱:۰۰ تا حدود ۱۳:۰۰، محل کار: بدون خاموشی ثبت‌شده.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 4) Pre-outage alerts ===== -->
+<section class="dark" style="padding-top:0">
+  <div class="wrap show rev">
+    <div class="txt">
+      <span class="kicker"><svg class="ic"><use href="#i-bell"/></svg>هشدار قبل از خاموشی</span>
+      <h2>نیم ساعت قبل و دو دقیقه قبل،<br>غافلگیر نمی‌شی</h2>
+      <p>وسط روز، قبل از قطعی هشدار می‌گیری تا کارهات رو جمع‌وجور کنی، دستگاه‌ها رو از برق بکشی یا شارژت رو کامل کنی. تنظیم اعلان زیر هر کارت و مخصوص همون موقعیته؛ شاید برای خونه هشدار بخوای ولی برای باشگاه نه.</p>
+      <ul class="ticks">
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>هشدار ۳۰ دقیقه قبل و ۲ دقیقه قبل، جدا جدا قابل روشن و خاموش کردن</li>
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>تنظیم اعلان برای هر موقعیت به‌صورت مستقل</li>
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>هشدار دقیق سر دقیقه؛ اگه دسترسیش فعال نباشه، برنامه بهت یادآوری می‌کنه</li>
+      </ul>
+    </div>
+    <div class="visual on-dark" aria-hidden="true">
+      <div class="notif warn">
+        <span class="nic"><svg class="ic"><use href="#i-bell"/></svg></span>
+        <div style="flex:1">
+          <div class="nt">۳۰ دقیقه تا خاموشی خانه <time>۱۰:۳۰</time></div>
+          <p>خاموشی ساعت ۱۱:۰۰ شروع می‌شه و تا حدود ۱۳:۰۰ ادامه داره.</p>
+        </div>
+      </div>
+      <div class="notif crit">
+        <span class="nic"><svg class="ic"><use href="#i-zap"/></svg></span>
+        <div style="flex:1">
+          <div class="nt">۲ دقیقه تا خاموشی خانه <time>۱۰:۵۸</time></div>
+          <p>همین حالا دستگاه‌های حساس رو از برق بکش.</p>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <span class="ava" style="background:#FFD600"><svg class="ic"><use href="#i-home"/></svg></span>
+        <b>خانه</b>
+        <span class="chips">
+          <span class="chip on">شبانه</span><span class="chip on">۳۰ دقیقه قبل</span><span class="chip on">۲ دقیقه قبل</span>
+        </span>
+      </div>
+      <div class="toggle-row">
+        <span class="ava" style="background:#90939B"><svg class="ic"><use href="#i-dumbbell"/></svg></span>
+        <b>باشگاه</b>
+        <span class="chips">
+          <span class="chip on">شبانه</span><span class="chip">۳۰ دقیقه قبل</span><span class="chip">۲ دقیقه قبل</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 5) Offline cache ===== -->
+<section class="paper">
+  <div class="wrap show">
+    <div class="txt">
+      <span class="kicker"><svg class="ic"><use href="#i-wifioff"/></svg>آفلاین و ذخیره‌ی آخرین برنامه</span>
+      <h2>اینترنت قطع شد؟<br>برنامه‌ی خاموشی سر جاشه</h2>
+      <p>آخرین برنامه‌ای که گرفته شده روی دستگاهت ذخیره می‌مونه. وسط روز اگه اینترنت نداشتی یا سامانه در دسترس نبود، باز هم ساعت خاموشی رو می‌بینی و هشدارهای قبل از قطعی از همون داده‌ی ذخیره‌شده کار می‌کنن.</p>
+      <ul class="ticks">
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>ورود به برنامه، داده‌ی ذخیره‌شده رو فوری نشون می‌ده؛ منتظر شبکه نمی‌مونی</li>
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>زمان آخرین به‌روزرسانی روی کارت مشخصه</li>
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>به‌روزرسانی خودکار فقط شبانه‌ست؛ دستی هم هر وقت خواستی تازه‌ش می‌کنی</li>
+      </ul>
+    </div>
+    <div class="visual on-light" aria-hidden="true">
+      <div class="offline-head">
+        <span class="wic"><svg class="ic"><use href="#i-wifioff"/></svg></span>
+        <div>
+          <b>حالت آفلاین</b>
+          <span>نمایش آخرین برنامه‌ی ذخیره‌شده</span>
+        </div>
+      </div>
+      <div class="scard" style="box-shadow:none">
+        <div class="row">
+          <span class="ava" style="background:#FFD600"><svg class="ic"><use href="#i-home"/></svg></span>
+          <span class="name">خانه</span><span class="when">امروز</span>
+        </div>
+        <div class="time">۱۱:۰۰ <small>تا حدود ۱۳:۰۰</small></div>
+        <div class="bar"><i style="width:34%;background:var(--amber)"></i></div>
+        <div class="left">
+          <span>۲ ساعت و ۵ دقیقه تا خاموشی</span>
+          <span>آخرین به‌روزرسانی: دیشب ۲۱:۰۴</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 6) Countdown bar ===== -->
+<section class="white">
+  <div class="wrap show rev">
+    <div class="txt">
+      <span class="kicker"><svg class="ic"><use href="#i-gauge"/></svg>نوار شمارش معکوس</span>
+      <h2>با یک نگاه بفهم<br>چقدر تا قطعی مونده</h2>
+      <p>روی هر کارت یک نوار رنگی هست که با نزدیک شدن خاموشی خالی‌تر و قرمزتر می‌شه؛ از سبزِ آرامِ شش ساعت قبل تا قرمزِ نیم ساعت آخر. کنارش هم زمان باقی‌مونده به ساعت و دقیقه نوشته شده.</p>
+      <ul class="ticks">
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>رنگ نوار، فوریت رو بدون خوندن ساعت نشون می‌ده</li>
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>در زمان خاموشی، کارت وضعیت «در حال خاموشی» رو نشون می‌ده</li>
+        <li><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span>تم روشن، تیره یا هماهنگ با سیستم؛ در هر دو خوانا و مینیمال</li>
+      </ul>
+    </div>
+    <div class="visual on-paper" aria-hidden="true">
+      <div class="scale"></div>
+      <div class="scale-marks">
+        <span><b>۳۰ دقیقه</b>قرمز</span>
+        <span><b>۱ ساعت</b>نارنجی</span>
+        <span><b>۲ ساعت</b>زرد</span>
+        <span><b>۳ ساعت</b>سبز روشن</span>
+        <span><b>۶ ساعت و بیشتر</b>سبز</span>
+      </div>
+      <div class="cd-rows">
+        <div class="cd-row">
+          <span class="lab"><i style="background:var(--green)"></i>خانه</span>
+          <span class="bar"><i style="width:72%;background:var(--green)"></i></span>
+          <span class="val">۴:۲۰ مانده</span>
+        </div>
+        <div class="cd-row">
+          <span class="lab"><i style="background:var(--amber)"></i>محل کار</span>
+          <span class="bar"><i style="width:34%;background:var(--amber)"></i></span>
+          <span class="val">۲:۰۵ مانده</span>
+        </div>
+        <div class="cd-row">
+          <span class="lab"><i style="background:var(--orange)"></i>باشگاه</span>
+          <span class="bar"><i style="width:15%;background:var(--orange)"></i></span>
+          <span class="val">۰:۵۲ مانده</span>
+        </div>
+        <div class="cd-row">
+          <span class="lab"><i style="background:var(--red)"></i>خانه‌ی مادربزرگ</span>
+          <span class="bar"><i style="width:6%;background:var(--red)"></i></span>
+          <span class="val">۰:۲۴ مانده</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Comparison ===== -->
+<section class="dark" id="compare">
   <div class="wrap">
     <div class="sec-head">
-      <span class="kicker">چرا آف‌سو؟</span>
+      <span class="kicker"><svg class="ic"><use href="#i-zap"/></svg>چرا آف‌سو؟</span>
       <h2>سامانه‌ی رسمی یا آف‌سو؟</h2>
       <p>داده‌ی هر دو یکیه؛ تفاوت در اینه که چقدر باید خودت پیگیرش باشی.</p>
     </div>
-    <div class="vs">
-      <div class="vs-card">
-        <h3>🌐 سامانه‌ی رسمی</h3>
-        <ul>
-          <li><span class="x">✕</span> هر بار باید وارد سایت بشی و موقعیت رو روی نقشه از اول پیدا کنی</li>
-          <li><span class="x">✕</span> هر موقعیت رو باید جدا جدا بررسی کنی</li>
-          <li><span class="x">✕</span> باید خودت یادت بمونه شب چک کنی که برنامه‌ی فردا اومده یا نه</li>
-          <li><span class="x">✕</span> هیچ هشداری قبل از خاموشی نمی‌گیری</li>
-          <li><span class="x">✕</span> بدون اینترنت، هیچ اطلاعاتی نداری</li>
-        </ul>
-      </div>
-      <div class="vs-card win">
-        <h3><img src="icon.png" alt=""> OFFSOO</h3>
-        <ul>
-          <li><span class="ok">✓</span> موقعیت‌ها ذخیره‌ان؛ یک بار انتخاب، همیشه آماده</li>
-          <li><span class="ok">✓</span> چند موقعیت همزمان، هر کدوم با کارت و رنگ خودش</li>
-          <li><span class="ok">✓</span> بررسی خودکار شبانه و اعلان برنامه‌ی فردا</li>
-          <li><span class="ok">✓</span> هشدار ۳۰ و ۲ دقیقه قبل از قطعی، برای هر موقعیت جدا</li>
-          <li><span class="ok">✓</span> آخرین برنامه ذخیره می‌مونه و آفلاین هم دیده می‌شه</li>
-        </ul>
-      </div>
+    <div class="cmp">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th><span class="th-in"><svg class="ic"><use href="#i-globe"/></svg>سامانه‌ی رسمی</span></th>
+            <th><span class="th-in"><img src="icon.png" alt="">OFFSOO</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="feat">موقعیت</td>
+            <td class="dim"><span class="cell"><span class="st no"><svg class="ic"><use href="#i-x"/></svg></span>هر بار از اول روی نقشه پیدا می‌کنی</span></td>
+            <td><span class="cell"><span class="st yes"><svg class="ic"><use href="#i-check"/></svg></span>یک بار ذخیره، همیشه آماده</span></td>
+          </tr>
+          <tr>
+            <td class="feat">چند موقعیت</td>
+            <td class="dim"><span class="cell"><span class="st no"><svg class="ic"><use href="#i-x"/></svg></span>هر کدوم جدا جدا بررسی می‌شن</span></td>
+            <td><span class="cell"><span class="st yes"><svg class="ic"><use href="#i-check"/></svg></span>همه همزمان، در یک نگاه</span></td>
+          </tr>
+          <tr>
+            <td class="feat">برنامه‌ی فردا</td>
+            <td class="dim"><span class="cell"><span class="st no"><svg class="ic"><use href="#i-x"/></svg></span>خودت باید شب یادت بمونه چک کنی</span></td>
+            <td><span class="cell"><span class="st yes"><svg class="ic"><use href="#i-check"/></svg></span>بررسی خودکار ۲۱، ۲۲ و ۲۳ و اعلان</span></td>
+          </tr>
+          <tr>
+            <td class="feat">هشدار قبل از قطعی</td>
+            <td class="dim"><span class="cell"><span class="st no"><svg class="ic"><use href="#i-x"/></svg></span>نداره</span></td>
+            <td><span class="cell"><span class="st yes"><svg class="ic"><use href="#i-check"/></svg></span>۳۰ و ۲ دقیقه قبل، برای هر موقعیت جدا</span></td>
+          </tr>
+          <tr>
+            <td class="feat">بدون اینترنت</td>
+            <td class="dim"><span class="cell"><span class="st no"><svg class="ic"><use href="#i-x"/></svg></span>هیچ اطلاعاتی نداری</span></td>
+            <td><span class="cell"><span class="st yes"><svg class="ic"><use href="#i-check"/></svg></span>آخرین برنامه ذخیره و قابل مشاهده‌ست</span></td>
+          </tr>
+          <tr>
+            <td class="feat">شمارش معکوس تا قطعی</td>
+            <td class="dim"><span class="cell"><span class="st no"><svg class="ic"><use href="#i-x"/></svg></span>نداره</span></td>
+            <td><span class="cell"><span class="st yes"><svg class="ic"><use href="#i-check"/></svg></span>نوار رنگی روی هر کارت</span></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
 
-<section id="features">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="kicker">امکانات</span>
-      <h2>همه‌چیز، یک‌جا و بی‌دردسر</h2>
-    </div>
-    <div class="grid">
-      <div class="feat"><div class="ic">📍</div><h3>موقعیت‌های ذخیره‌شده</h3>
-        <p>هر چند موقعیت در سراسر مازندران اضافه کن؛ با اسم، آیکن و رنگ دلخواه. دیگه ورود دوباره‌ی موقعیت در سامانه لازم نیست.</p></div>
-      <div class="feat"><div class="ic">🌙</div><h3>بررسی شبانه‌ی برنامه‌ی فردا</h3>
-        <p>ساعت‌های ۲۱، ۲۲ و ۲۳ در پس‌زمینه چک می‌شه؛ وقتی برنامه‌ی فردا منتشر شد اعلان می‌گیری، بدون اعلان تکراری.</p></div>
-      <div class="feat"><div class="ic">⏰</div><h3>هشدار قبل از خاموشی</h3>
-        <p>۳۰ دقیقه و ۲ دقیقه قبل از قطعی هشدار بگیر؛ برای هر موقعیت جدا روشن یا خاموشش کن.</p></div>
-      <div class="feat"><div class="ic">📴</div><h3>آفلاین هم کار می‌کند</h3>
-        <p>آخرین برنامه‌ی گرفته‌شده روی گوشی ذخیره می‌مونه؛ وسط روز اگه اینترنت نداشتی، باز هم ساعت خاموشی رو می‌بینی.</p></div>
-      <div class="feat"><div class="ic">⏳</div><h3>نوار شمارش معکوس</h3>
-        <p>روی هر کارت می‌بینی چقدر تا خاموشی مونده؛ رنگ نوار با نزدیک شدن قطعی از سبز به قرمز می‌رسه.</p></div>
-      <div class="feat"><div class="ic">🎨</div><h3>تم روشن و تیره</h3>
-        <p>ظاهر مینیمال با پالت زرد الکتریکی و مشکی زغالی؛ تم روشن، تیره یا هماهنگ با سیستم.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="meaning">
+<!-- ===== Name meaning ===== -->
+<section class="white meaning">
   <div class="wrap meaning-grid">
     <img src="icon.png" alt="لوگوی OFFSOO">
     <div>
       <h2>چرا «آف‌سو»؟</h2>
-      <p><b>OFF</b> یعنی خاموشی و قطع برق؛ <b>SOO</b> در زبان مازندرانی یعنی نور و روشنایی. آف‌سو ترکیب این دوتاست: برنامه‌ای که قبل از تاریکی، از نور خبرت می‌کنه. آیکنش هم همین رو می‌گه؛ ساعت، حرف O و صاعقه، حرف S شده.</p>
+      <p>ترکیب دو مفهوم متضاد: خاموشی و روشنایی. آیکن برنامه هم همین رو می‌گه؛ ساعت، حرف O و صاعقه، حرف S شده تا زمان قطعی و برق در یک نماد جا بشن.</p>
+      <div class="parts">
+        <span class="part"><b>OFF</b><span>خاموشی و قطع برق</span></span>
+        <span class="part"><b>SOO</b><span>سو، به معنای نور و روشنایی در زبان مازندرانی</span></span>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="faq">
+<!-- ===== FAQ ===== -->
+<section class="paper" id="faq">
   <div class="wrap">
     <div class="sec-head">
-      <span class="kicker">پرسش‌های پرتکرار</span>
+      <span class="kicker"><svg class="ic"><use href="#i-calendar"/></svg>پرسش‌های پرتکرار</span>
       <h2>سؤال داری؟</h2>
     </div>
     <div class="faq">
-      <details><summary>آف‌سو رایگانه؟</summary>
+      <details><summary>آف‌سو رایگانه؟<span class="chev"><svg class="ic"><use href="#i-chev"/></svg></span></summary>
         <p>بله، کاملاً رایگان و متن‌بازه. کد منبعش در گیت‌هاب در دسترسه و هیچ حساب کاربری یا ثبت‌نامی لازم نداره.</p></details>
-      <details><summary>داده‌ها از کجا میان؟</summary>
+      <details><summary>داده‌ها از کجا میان؟<span class="chev"><svg class="ic"><use href="#i-chev"/></svg></span></summary>
         <p>مستقیم از سامانه‌ی رسمی اطلاع‌رسانی خاموشی شرکت توزیع نیروی برق مازندران (khamooshi.maztozi.ir). آف‌سو فقط همون داده رو برای موقعیت‌های ذخیره‌شده‌ت می‌گیره و مرتب نشون می‌ده.</p></details>
-      <details><summary>ساعت پایان خاموشی چقدر دقیقه؟</summary>
+      <details><summary>ساعت پایان خاموشی چقدر دقیقه؟<span class="chev"><svg class="ic"><use href="#i-chev"/></svg></span></summary>
         <p>سامانه فقط ساعت شروع رو می‌ده و در نمایش خودش پایان رو شروع + ۲ ساعت نشون می‌ده؛ آف‌سو هم همون رو با برچسب «تقریبی» نمایش می‌ده. ممکنه قطعی واقعی کوتاه‌تر یا بلندتر بشه.</p></details>
-      <details><summary>برنامه‌ی فردا کی مشخص می‌شه؟</summary>
+      <details><summary>برنامه‌ی فردا کی مشخص می‌شه؟<span class="chev"><svg class="ic"><use href="#i-chev"/></svg></span></summary>
         <p>معمولاً اواخر شب. برای همین آف‌سو ساعت‌های ۲۱، ۲۲ و ۲۳ بررسی می‌کنه و به محض انتشار برنامه‌ی فردا اعلان می‌ده. اگه تا اون موقع چیزی ثبت نشده باشه، برنامه‌ی امروز رو با برچسب مشخص نشون می‌ده.</p></details>
-      <details><summary>بدون اینترنت هم کار می‌کنه؟</summary>
+      <details><summary>بدون اینترنت هم کار می‌کنه؟<span class="chev"><svg class="ic"><use href="#i-chev"/></svg></span></summary>
         <p>بله. آخرین برنامه‌ی گرفته‌شده ذخیره می‌مونه و بدون اینترنت هم روی کارت‌ها دیده می‌شه؛ هشدارهای قبل از خاموشی هم از همون داده‌ی ذخیره‌شده کار می‌کنن.</p></details>
-      <details><summary>برای آیفون چطور نصبش کنم؟</summary>
+      <details><summary>برای آیفون چطور نصبش کنم؟<span class="chev"><svg class="ic"><use href="#i-chev"/></svg></span></summary>
         <p>نسخه‌ی آیفون با میان‌بُر (Shortcuts) خود آیفون کار می‌کنه و نیازی به اپ‌استور نداره. راهنمای قدم‌به‌قدمش در بخش دانلود هست؛ یک بار تنظیمش می‌کنی و هر شب اعلان برنامه‌ی فردا رو می‌گیری.</p></details>
-      <details><summary>فقط مازندرانه؟</summary>
+      <details><summary>حجم برنامه چقدره؟<span class="chev"><svg class="ic"><use href="#i-chev"/></svg></span></summary>
+        <p>خیلی کم: اندروید فقط ۸۷ کیلوبایت، ویندوز ۱٫۹ مگابایت، مک ۲٫۶ مگابایت و لینوکس ۳٫۱ مگابایت. نسخه‌های دسکتاپ از مرورگر داخلی خود سیستم‌عامل استفاده می‌کنن و مرورگر جدا همراهشون نیست.</p></details>
+      <details><summary>فقط مازندرانه؟<span class="chev"><svg class="ic"><use href="#i-chev"/></svg></span></summary>
         <p>بله، فعلاً فقط استان مازندران پشتیبانی می‌شه، چون داده از سامانه‌ی توزیع برق مازندران گرفته می‌شه.</p></details>
     </div>
   </div>
 </section>
 
+<!-- ===== Final CTA ===== -->
 <section class="final">
   <div class="wrap">
     <img src="icon.png" alt="لوگوی OFFSOO">
     <h2>پیش از تاریکی، باخبر شو</h2>
     <p>همین حالا برای دستگاهت دانلودش کن و موقعیت‌هات رو ذخیره کن؛ امشب اولین اعلان برنامه‌ی فردا رو می‌گیری.</p>
     <div class="downloads">
-      <a class="dl" data-platform="android" href="#">دانلود اندروید</a>
-      <a class="dl" data-platform="windows" href="#">ویندوز</a>
-      <a class="dl" data-platform="macos" href="#">مک</a>
-      <a class="dl" data-platform="linux" href="#">لینوکس</a>
-      <a class="dl" data-platform="iphone" href="#">آیفون (راهنما)</a>
+      <a class="dl" data-platform="android" href="#">
+        <svg class="ic fill"><use href="#i-android"/></svg>
+        <span class="t">دانلود اندروید<small>فایل APK · فقط ۸۷ کیلوبایت</small></span>
+      </a>
+      <a class="dl" data-platform="windows" href="#">
+        <svg class="ic fill"><use href="#i-windows"/></svg>
+        <span class="t">ویندوز<small>نصب‌کننده · ۱٫۹ مگابایت</small></span>
+      </a>
+      <a class="dl" data-platform="macos" href="#">
+        <svg class="ic fill"><use href="#i-apple"/></svg>
+        <span class="t">مک<small>فایل dmg · ۲٫۶ مگابایت</small></span>
+      </a>
+      <a class="dl" data-platform="linux" href="#">
+        <svg class="ic fill"><use href="#i-linux"/></svg>
+        <span class="t">لینوکس<small>بسته‌ی deb · ۳٫۱ مگابایت</small></span>
+      </a>
+      <a class="dl" data-platform="iphone" href="#">
+        <svg class="ic"><use href="#i-iphone"/></svg>
+        <span class="t">آیفون<small>راهنمای میان‌بُر Shortcuts</small></span>
+      </a>
     </div>
   </div>
 </section>
 
 <footer>
   <div class="wrap foot">
-    <span>OFFSOO — پیش از تاریکی، باخبر شو</span>
+    <a class="brand" href="#">
+      <img src="icon.png" alt="آیکن OFFSOO">
+      <span>OFFSOO<small>پیش از تاریکی، باخبر شو</small></span>
+    </a>
     <span class="sp"></span>
-    <a href="https://github.com/Amir3M/barq" target="_blank" rel="noopener">گیت‌هاب</a>
-    <a href="https://khamooshi.maztozi.ir/" target="_blank" rel="noopener">سامانه‌ی رسمی خاموشی مازندران</a>
+    <a href="https://github.com/Amir3M/barq" target="_blank" rel="noopener"><svg class="ic"><use href="#i-layers"/></svg>گیت‌هاب</a>
+    <a href="https://khamooshi.maztozi.ir/" target="_blank" rel="noopener"><svg class="ic"><use href="#i-globe"/></svg>سامانه‌ی رسمی خاموشی مازندران</a>
   </div>
-  <div class="wrap" style="margin-top:10px">
-    ساعت پایان خاموشی تقریبی و بر اساس نمایش سامانه (شروع + ۲ ساعت) است. آف‌سو یک پروژه‌ی مستقل است و وابسته به شرکت توزیع برق نیست.
+  <div class="wrap disclaimer">
+    داده‌ها از سامانه‌ی رسمی اطلاع‌رسانی خاموشی شرکت توزیع نیروی برق مازندران گرفته می‌شوند و فعلاً فقط استان مازندران پشتیبانی می‌شود. ساعت پایان خاموشی تقریبی و بر اساس نمایش سامانه (شروع + ۲ ساعت) است و ممکن است با قطعی واقعی متفاوت باشد. آف‌سو یک پروژه‌ی مستقل و متن‌باز است و وابسته به شرکت توزیع برق نیست.
   </div>
 </footer>
 
 <script>
   /* ============================================================
-     CONFIG — لینک‌های دانلود
-     برای تغییر محل دانلودها (مثلاً انتقال به گوگل درایو)
-     فقط همین بخش رو ویرایش کن؛ همه‌ی دکمه‌های صفحه از اینجا
-     خونده می‌شن.
+     CONFIG — لینک‌های دانلود (گوگل درایو)
+     برای تغییر محل دانلودها فقط همین بخش رو ویرایش کن؛
+     همه‌ی دکمه‌های صفحه از اینجا خونده می‌شن.
      ============================================================ */
   const CONFIG = {
     downloads: {
       android: "https://drive.google.com/uc?id=1CrjQF4IwtDSodXWhvDSiNzslTvYQAhR-&export=download",
-      windows: "https://github.com/Amir3M/barq/releases/latest",
-      macos:   "https://github.com/Amir3M/barq/releases/latest",
-      linux:   "https://github.com/Amir3M/barq/releases/latest",
+      windows: "https://drive.google.com/uc?id=1yz6-RSm8mCUA_rRfjOBsEqWZAJVToT8H&export=download",
+      macos:   "https://drive.google.com/uc?id=1Gr9g8M6lNRm3gQBTgd4YLz2PQU_FcPf-&export=download",
+      linux:   "https://drive.google.com/uc?id=1O5zQOsd2H5vM6WjsR_Ou3Ksvo-y0zv_b&export=download",
       iphone:  "https://drive.google.com/uc?id=1rZACdqj8AmeVFSv8Vb6IdcnaODa5T_7y&export=download"
     }
   };
