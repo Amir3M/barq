@@ -4,35 +4,142 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.util.Calendar;
 import java.util.TimeZone;
 
-/** Schedules the nightly 21:00 and 22:00 (Asia/Tehran) outage checks. */
+/**
+ * Arms every background alarm from the mirrored settings + schedule:
+ *  - nightly checks at the enabled hours (default 21/22/23 Asia/Tehran)
+ *    fetching tomorrow's outages,
+ *  - a 06:30 Tehran morning check fetching today's outages,
+ *  - pre-outage alerts 30 and 2 minutes before each known outage start.
+ * Safe to call repeatedly (app start, boot, settings change, receivers):
+ * previously armed pre-outage alarms are cancelled and re-armed.
+ */
 final class Scheduler {
-    static void scheduleAll(Context ctx) {
-        schedule(ctx, 21, 2100);
-        schedule(ctx, 22, 2200);
-    }
+    static final String EXTRA_MODE = "mode";
+    static final String MODE_NIGHTLY = "nightly";
+    static final String MODE_MORNING = "morning";
+    static final String EXTRA_NAME = "name";
+    static final String EXTRA_START_MS = "start_ms";
+    static final String EXTRA_MINUTES_BEFORE = "minutes_before";
 
-    private static void schedule(Context ctx, int hour, int requestCode) {
+    private static final int CODE_MORNING = 630;
+
+    static void scheduleAll(Context ctx) {
+        Prefs.Settings s = Prefs.settings(ctx);
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
+
+        // Nightly tomorrow-checks at the enabled hours; cancel the rest.
+        for (int hour = 0; hour < 24; hour++) {
+            PendingIntent pi = checkIntent(ctx, MODE_NIGHTLY, hour);
+            if (s.nightly && s.hours.contains(hour)) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,
+                        nextTehran(hour, 0), pi);
+            } else {
+                am.cancel(pi);
+            }
+        }
+        // Morning today-check (arms the day's pre-outage alerts).
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,
+                nextTehran(6, 30), checkIntent(ctx, MODE_MORNING, 6));
+
+        schedulePreOutage(ctx, am, s);
+    }
+
+    private static PendingIntent checkIntent(Context ctx, String mode, int hour) {
         Intent intent = new Intent(ctx, NightlyReceiver.class);
-        PendingIntent pi = PendingIntent.getBroadcast(
-                ctx, requestCode, intent,
+        intent.putExtra(EXTRA_MODE, mode);
+        int code = MODE_MORNING.equals(mode) ? CODE_MORNING : 2000 + hour * 100;
+        return PendingIntent.getBroadcast(ctx, code, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Next occurrence of hh:mm Asia/Tehran, today or tomorrow. */
+    static long nextTehran(int hour, int minute) {
         Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran"));
         cal.set(Calendar.HOUR_OF_DAY, hour);
-        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.MINUTE, minute);
         cal.set(Calendar.SECOND, 0);
         cal.set(Calendar.MILLISECOND, 0);
         if (cal.getTimeInMillis() <= System.currentTimeMillis()) {
             cal.add(Calendar.DAY_OF_YEAR, 1);
         }
-        // Inexact on purpose: no exact-alarm permission needed, and a few
-        // minutes either way does not matter for a nightly schedule check.
-        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
+        return cal.getTimeInMillis();
+    }
+
+    private static void schedulePreOutage(Context ctx, AlarmManager am,
+                                          Prefs.Settings s) {
+        // Cancel whatever was armed last time so removed/changed outages
+        // and disabled toggles do not leave stale alarms behind.
+        try {
+            JSONArray old = new JSONArray(
+                    Prefs.of(ctx).getString(Prefs.KEY_ALARM_CODES, "[]"));
+            for (int i = 0; i < old.length(); i++) {
+                Intent intent = new Intent(ctx, PreOutageReceiver.class);
+                PendingIntent pi = PendingIntent.getBroadcast(ctx, old.optInt(i),
+                        intent, PendingIntent.FLAG_NO_CREATE
+                                | PendingIntent.FLAG_IMMUTABLE);
+                if (pi != null) {
+                    am.cancel(pi);
+                    pi.cancel();
+                }
+            }
+        } catch (Exception ignored) {}
+
+        JSONArray codes = new JSONArray();
+        long now = System.currentTimeMillis();
+        JSONArray schedule = Prefs.schedule(ctx);
+        for (int i = 0; i < schedule.length(); i++) {
+            JSONObject entry = schedule.optJSONObject(i);
+            if (entry == null) continue;
+            String id = entry.optString("id", "");
+            String name = entry.optString("name", "موقعیت");
+            JSONArray starts = entry.optJSONArray("starts");
+            if (starts == null) continue;
+            for (int j = 0; j < starts.length(); j++) {
+                long start = starts.optLong(j, 0);
+                if (start <= now) continue;
+                if (s.pre30) arm(ctx, am, codes, id, name, start, 30, now);
+                if (s.pre2) arm(ctx, am, codes, id, name, start, 2, now);
+            }
+        }
+        Prefs.of(ctx).edit()
+                .putString(Prefs.KEY_ALARM_CODES, codes.toString()).apply();
+    }
+
+    private static void arm(Context ctx, AlarmManager am, JSONArray codes,
+                            String id, String name, long startMs,
+                            int minutesBefore, long now) {
+        long at = startMs - minutesBefore * 60_000L;
+        if (at <= now) return;
+        int code = 1_000_000 + Math.abs(
+                (id + "|" + startMs + "|" + minutesBefore).hashCode() % 1_000_000_000);
+        Intent intent = new Intent(ctx, PreOutageReceiver.class);
+        intent.putExtra(EXTRA_NAME, name);
+        intent.putExtra(EXTRA_START_MS, startMs);
+        intent.putExtra(EXTRA_MINUTES_BEFORE, minutesBefore);
+        PendingIntent pi = PendingIntent.getBroadcast(ctx, code, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        if (exactAllowed(am)) {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        } else {
+            // No exact-alarm permission: a one-minute window is the
+            // tightest inexact option and keeps the 2-minute alert useful.
+            am.setWindow(AlarmManager.RTC_WAKEUP, at, 60_000L, pi);
+        }
+        codes.put(code);
+    }
+
+    static boolean exactAllowed(AlarmManager am) {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                || am.canScheduleExactAlarms();
     }
 
     private Scheduler() {}
