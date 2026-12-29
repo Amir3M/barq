@@ -294,6 +294,23 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** In-app update: download the release APK, then system install. */
+        @JavascriptInterface
+        public void downloadUpdate(String url, String name) {
+            ui.post(() -> UpdateDownloader.download(MainActivity.this,
+                    script -> webView.evaluateJavascript(script, null), url));
+        }
+
+        @JavascriptInterface
+        public String getVersion() {
+            try {
+                return getPackageManager()
+                        .getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
         @JavascriptInterface
         public void notify(String title, String body) {
             ui.post(() -> NightlyReceiver.notify(MainActivity.this, body));

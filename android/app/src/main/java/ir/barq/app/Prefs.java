@@ -20,7 +20,9 @@ final class Prefs {
     static final String KEY_LOCATIONS = "locations";
     static final String KEY_SETTINGS = "settings";
     static final String KEY_SCHEDULE = "schedule";
-    static final String KEY_ALARM_CODES = "pre_outage_alarm_codes";
+    static final String KEY_ALARM_CODES = "pre_outage_alarm_codes"; // legacy <=1.3.x
+    /** [{code,id,start,minutes}] of armed pre-outage alarms, for cancel. */
+    static final String KEY_ALARMS = "pre_outage_alarms";
     static final String KEY_LAST_NIGHTLY = "last_nightly_notified";
     /** Schedule JSON fetched by the nightly background check, read by
      *  the UI on open via BarqNative.getNativeCache(). */

@@ -35,9 +35,15 @@ public class PreOutageReceiver extends BroadcastReceiver {
                 cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE)));
         String body = NightlyReceiver.faNum(String.valueOf(minutes))
                 + " دقیقه تا خاموشی " + name + " (ساعت " + time + ")";
-        int notifId = 100 + Math.abs((name + "|" + startMs + "|" + minutes).hashCode() % 100000);
+        // Unique per location+start+minutes: overlapping outages each
+        // post their own notification instead of replacing the previous.
+        int notifId = 100 + Math.abs(((id == null ? name : id) + "|" + startMs
+                + "|" + minutes).hashCode() % 100000);
         NightlyReceiver.notify(context, "⚡ OFFSOO — خاموشی نزدیک است", body, notifId,
                 NightlyReceiver.CHANNEL_ALERTS,
                 android.app.NotificationManager.IMPORTANCE_HIGH);
+        // Re-arm everything still ahead (e.g. the second overlapping
+        // outage) so one firing never drops the remaining alerts.
+        Scheduler.scheduleAll(context);
     }
 }

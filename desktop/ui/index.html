@@ -69,9 +69,31 @@ button{cursor:pointer}
 .exactbanner .grow{flex:1}
 .exactbanner button{border:0;background:var(--accent);color:var(--accent-ink);border-radius:9px;
   padding:7px 14px;font-weight:800;min-height:38px}
-.settings{display:none;margin-top:9px;background:var(--surface);border:1px solid var(--line);
-  border-radius:12px;padding:11px 13px}
+.wrap{position:relative}
+.settings{display:none;position:absolute;top:58px;inset-inline-end:12px;z-index:70;
+  width:min(340px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;padding:13px 14px;box-shadow:0 18px 44px rgba(0,0,0,.28)}
 .settings.open{display:block}
+.settings .sect{margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
+.settings .sect:first-of-type{margin-top:0;padding-top:0;border-top:0}
+.updatebanner{display:none;align-items:center;gap:9px;margin-top:9px;padding:9px 12px;
+  border:1px solid #22a35a;border-radius:12px;background:var(--ok-bg);color:var(--ok);
+  font-size:.87rem;font-weight:700}
+.updatebanner.show{display:flex}
+.updatebanner .grow{flex:1;min-width:0}
+.updatebanner .upd{background:#22a35a;color:#fff;border:0;border-radius:9px;
+  padding:7px 14px;font-weight:800;min-height:38px}
+.updatebanner .upd:disabled{opacity:.6;cursor:wait}
+.updatebanner .dismiss{background:transparent;border:0;color:inherit;font-size:1rem;
+  min-width:34px;min-height:38px;border-radius:9px}
+.updateprog{display:none;height:6px;border-radius:999px;background:rgba(34,163,90,.25);
+  overflow:hidden;margin-top:6px}
+.updateprog.show{display:block}
+.updateprog>div{height:100%;width:0;background:#22a35a;border-radius:999px}
+.checkrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px}
+.checkbtn{border:1px solid var(--line);background:var(--surface2);border-radius:999px;
+  padding:6px 15px;font-weight:700;min-height:38px}
+.checkbtn:disabled{opacity:.55;cursor:wait}
 .settings h3{margin:0 0 2px;font-size:.95rem}
 .settings .small{margin:0}
 .hourchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -228,11 +250,32 @@ input[type=color]{width:42px;height:42px;border:2px dashed var(--line);border-ra
     <button id="exactBtn" type="button">فعال‌کردن</button>
   </div>
 
-  <section class="settings" id="settingsBox">
+  <div class="updatebanner" id="updateBanner" role="status">
+    <span class="grow"><span id="updateText"></span>
+      <span class="updateprog" id="updateProg"><div id="updateProgFill"></div></span></span>
+    <button class="upd" id="updateBtn" type="button">به‌روزرسانی</button>
+    <button class="dismiss" id="updateDismiss" type="button" aria-label="بستن پیام به‌روزرسانی">✕</button>
+  </div>
+
+  <section class="settings" id="settingsBox" aria-label="تنظیمات">
+    <div class="sect">
+    <h3>تم برنامه</h3>
+    <div class="hourchips" id="themeChips" role="group" aria-label="تم برنامه"></div>
+    </div>
+    <div class="sect">
     <h3>ساعت‌های بررسی شبانه برنامه فردا</h3>
     <p class="small">به وقت تهران. اعلان هر موقعیت را روی کارت خودش تنظیم کن.</p>
     <div class="hourchips" id="hourChips" role="group" aria-label="ساعت‌های بررسی شبانه به وقت تهران"></div>
     <p class="small" id="settingsHint"></p>
+    </div>
+    <div class="sect">
+    <h3>به‌روزرسانی برنامه</h3>
+    <p class="small">نسخه فعلی: <bdi id="currentVersion"></bdi></p>
+    <div class="checkrow">
+      <button class="checkbtn" id="checkUpdateBtn" type="button">بررسی به‌روزرسانی</button>
+      <span class="small" id="updateStatus" aria-live="polite"></span>
+    </div>
+    </div>
   </section>
 
   <section class="hero" id="hero">
@@ -305,6 +348,9 @@ input[type=color]{width:42px;height:42px;border:2px dashed var(--line);border-ra
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
+var CURRENT_VERSION = '1.4.0';
+var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
+var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
 var MAZ_BOUNDS = [[35.70, 50.50], [37.15, 54.40]];          /* map lock (padded) */
 var MAZ_BOX = { latMin: 35.77, latMax: 37.08, lngMin: 50.55, lngMax: 54.32 }; /* point validation */
@@ -455,7 +501,9 @@ function knownStarts(loc) {
     if (t) out.push({ start: t, time: o.time, date: o.date });
   });
   out.sort(function (a, b) { return a.start - b.start; });
-  return out;
+  /* Keep every distinct start (incl. overlapping outages such as
+     09:00 and 09:45 the same day); drop only exact duplicates. */
+  return out.filter(function (x, i) { return i === 0 || x.start !== out[i - 1].start; });
 }
 /* Persist + mirror the schedule native pre-outage alarms are armed from.
    Entries for locations not freshly fetched keep their previous starts. */
@@ -470,7 +518,9 @@ function persistSchedule() {
     var starts = known ? known.map(function (x) { return x.start; })
                        : ((prev[loc.id] || {}).starts || []);
     return { id: loc.id, name: loc.name, notify: normNotify(loc),
-             starts: starts.filter(function (t) { return t > cutoff; }) };
+             starts: starts.filter(function (t) { return t > cutoff; })
+               .sort(function (a, b) { return a - b; })
+               .filter(function (t, i, a) { return i === 0 || t !== a[i - 1]; }) };
   });
   try { localStorage.setItem(SCHED_KEY, JSON.stringify(entries)); } catch (e) {}
   mirrorNative();
@@ -729,16 +779,19 @@ function countHtml(loc) {
   } else {
     var now = Date.now();
     var starts = knownStarts(loc) || [];
-    var ongoing = null, next = null;
+    var ongoing = [], next = null;
     starts.forEach(function (x) {
-      if (x.start <= now && now < x.start + 2 * 3600 * 1000) ongoing = x;
+      if (x.start <= now && now < x.start + 2 * 3600 * 1000) ongoing.push(x);
       else if (x.start > now && !next) next = x;
     });
-    if (ongoing) {
+    if (ongoing.length) {
       cls = 'c-red';
       label = 'در حال خاموشی';
-      var end = endApprox(ongoing.time);
+      /* Overlapping outages: stay "in outage" until the latest end. */
+      var latest = ongoing[ongoing.length - 1];
+      var end = endApprox(latest.time);
       when = end ? 'تا حدود ساعت ' + faNum(end) + ' (تقریبی)' : '';
+      if (next) when += ' · خاموشی بعدی ساعت ' + faNum(next.time);
     } else if (next) {
       var remainMs = next.start - now;
       var mins = Math.round(remainMs / 60000);
@@ -781,13 +834,16 @@ function cardBody(loc) {
   var todayList = r.list.filter(function (o) { return o.date === r.today; });
   if (st.changed) h += '<span class="changed">برنامه نسبت به بررسی قبلی تغییر کرده است</span>';
   if (tomorrowList.length) {
-    h += '<span class="daylabel">برنامه فردا</span>' +
+    h += '<span class="daylabel">برنامه فردا' +
+      (tomorrowList.length > 1 ? ' · ' + faNum(tomorrowList.length) + ' خاموشی' : '') + '</span>' +
       tomorrowList.map(function (o) { return outageHtml(o, r.tt); }).join('');
     if (todayList.length)
-      h += '<span class="daylabel today">امروز هم خاموشی دارد</span>' +
+      h += '<span class="daylabel today">امروز هم خاموشی دارد' +
+        (todayList.length > 1 ? ' · ' + faNum(todayList.length) + ' خاموشی' : '') + '</span>' +
         todayList.map(function (o) { return outageHtml(o, r.tt); }).join('');
   } else if (todayList.length) {
-    h += '<span class="daylabel today">برای فردا خاموشی ثبت نشده؛ برنامه امروز</span>' +
+    h += '<span class="daylabel today">برای فردا خاموشی ثبت نشده؛ برنامه امروز' +
+      (todayList.length > 1 ? ' · ' + faNum(todayList.length) + ' خاموشی' : '') + '</span>' +
       todayList.map(function (o) { return outageHtml(o, r.tt); }).join('');
   } else {
     h += '<div class="state ok">در پاسخ سامانه، برای امروز و فردا خاموشی‌ای برای این موقعیت ثبت نشده است.</div>';
@@ -1286,6 +1342,7 @@ document.querySelectorAll('[data-close]').forEach(function (b) {
 });
 document.getElementById('heroAdd').addEventListener('click', function () { editingId = null; picked = null; openMap(null); });
 document.getElementById('refreshBtn').addEventListener('click', function () {
+  checkForUpdate(false);
   if (!locations.length) { toast('اول یک موقعیت انتخاب کن.'); return; }
   refreshAll({ notify: false });
 });
@@ -1380,11 +1437,23 @@ function syncSettingsUi() {
     ? 'اعلان‌ها حتی وقتی برنامه بسته است هم ارسال می‌شوند.'
     : 'در نسخه مرورگری، اعلان‌ها فقط وقتی برنامه باز است (یا مرورگر بررسی پس‌زمینه را پشتیبانی کند) می‌رسند؛ نسخه اندروید همیشه ارسال می‌کند.';
 }
-document.getElementById('settingsBtn').addEventListener('click', function () {
+function setSettingsOpen(open) {
   var box = document.getElementById('settingsBox');
-  var open = box.classList.toggle('open');
-  this.setAttribute('aria-expanded', open ? 'true' : 'false');
-  this.setAttribute('aria-pressed', open ? 'true' : 'false');
+  var btn = document.getElementById('settingsBtn');
+  box.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+}
+document.getElementById('settingsBtn').addEventListener('click', function (e) {
+  e.stopPropagation();
+  setSettingsOpen(!document.getElementById('settingsBox').classList.contains('open'));
+});
+document.addEventListener('click', function (e) {
+  var box = document.getElementById('settingsBox');
+  if (box.classList.contains('open') && !box.contains(e.target)) setSettingsOpen(false);
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') setSettingsOpen(false);
 });
 document.getElementById('exactBtn').addEventListener('click', function () {
   if (window.BarqNative && window.BarqNative.requestExactAlarm)
@@ -1409,6 +1478,23 @@ function applyTheme() {
   var btn = document.getElementById('themeBtn');
   btn.title = label; btn.setAttribute('aria-label', label);
   document.getElementById('themeIcon').innerHTML = THEME_ICONS[settings.theme] || THEME_ICONS.system;
+  syncThemeChips();
+}
+function syncThemeChips() {
+  var wrap = document.getElementById('themeChips');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  [['system', 'سیستم'], ['light', 'روشن'], ['dark', 'تیره']].forEach(function (pair) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'hourchip';
+    b.textContent = pair[1];
+    b.setAttribute('aria-pressed', settings.theme === pair[0] ? 'true' : 'false');
+    b.addEventListener('click', function () {
+      settings.theme = pair[0];
+      saveSettings(); applyTheme();
+    });
+    wrap.appendChild(b);
+  });
 }
 document.getElementById('themeBtn').addEventListener('click', function () {
   settings.theme = settings.theme === 'system' ? 'light'
@@ -1420,10 +1506,202 @@ if (window.matchMedia) {
   if (mq.addEventListener) mq.addEventListener('change', applyTheme);
 }
 
+
+/* ---------- in-app update check (GitHub releases) ----------
+   Checked on open, on outage-refresh tap, and manually from Settings.
+   Non-mandatory: a green banner with update + dismiss (per version).
+   Network failure is silent unless the user asked manually. */
+var latestRelease = null; /* {version, page, assets:[{name,url}]} */
+var updateChecking = false;
+function parseVersion(v) {
+  return String(v || '').replace(/^v/i, '').split('.')
+    .map(function (x) { return parseInt(x, 10) || 0; });
+}
+function versionNewer(a, b) { /* is a newer than b? */
+  var pa = parseVersion(a), pb = parseVersion(b);
+  for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+  }
+  return false;
+}
+function updateDismissed(version) {
+  try { return localStorage.getItem('offsoo.updateDismissed') === version; }
+  catch (e) { return false; }
+}
+function showUpdateBanner(force) {
+  var banner = document.getElementById('updateBanner');
+  if (!latestRelease || !versionNewer(latestRelease.version, CURRENT_VERSION)) {
+    banner.classList.remove('show');
+    return false;
+  }
+  if (!force && updateDismissed(latestRelease.version)) {
+    banner.classList.remove('show');
+    return false;
+  }
+  document.getElementById('updateText').textContent =
+    'نسخه جدید ' + faNum(latestRelease.version) + ' منتشر شده است.';
+  banner.classList.add('show');
+  return true;
+}
+function setUpdateStatus(text) {
+  var el = document.getElementById('updateStatus');
+  if (el) el.textContent = text || '';
+}
+function checkForUpdate(manual) {
+  if (updateChecking) return Promise.resolve(null);
+  updateChecking = true;
+  var btn = document.getElementById('checkUpdateBtn');
+  if (manual) { btn.disabled = true; setUpdateStatus('در حال بررسی…'); }
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+  return fetch(UPDATE_API, {
+    headers: { 'Accept': 'application/vnd.github+json' },
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function (res) {
+    if (timer) clearTimeout(timer);
+    if (!res.ok) throw new Error('http ' + res.status);
+    return res.json();
+  }).then(function (data) {
+    var version = String((data && data.tag_name) || '').replace(/^v/i, '');
+    if (!version) throw new Error('bad release');
+    latestRelease = {
+      version: version,
+      page: data.html_url || RELEASE_PAGE,
+      assets: (data.assets || []).map(function (a) {
+        return { name: a.name || '', url: a.browser_download_url || '' };
+      }).filter(function (a) { return a.url; })
+    };
+    var newer = versionNewer(version, CURRENT_VERSION);
+    showUpdateBanner(!!manual);
+    if (manual) setUpdateStatus(newer
+      ? 'نسخه جدید ' + faNum(version) + ' منتشر شده است.'
+      : 'برنامه به‌روز است.');
+    return latestRelease;
+  }).catch(function () {
+    if (timer) clearTimeout(timer);
+    if (manual) setUpdateStatus('بررسی ممکن نشد.');
+    return null; /* silent otherwise: never a scary error */
+  }).then(function (r) {
+    updateChecking = false;
+    btn.disabled = false;
+    return r;
+  });
+}
+function pickUpdateAsset() {
+  if (!latestRelease) return null;
+  var assets = latestRelease.assets;
+  function find(re) {
+    for (var i = 0; i < assets.length; i++)
+      if (re.test(assets[i].name)) return assets[i];
+    return null;
+  }
+  var ua = navigator.userAgent || '';
+  if (/Android/i.test(ua)) return find(/offsoo-android\.apk$/i) || find(/\.apk$/i);
+  if (/Windows/i.test(ua)) return find(/\.exe$/i);
+  if (/Mac/i.test(ua)) return find(/\.dmg$/i);
+  if (/Linux/i.test(ua)) return find(/\.deb$/i);
+  return null;
+}
+window.__barqUpdateProgress = function (pct) {
+  var bar = document.getElementById('updateProg');
+  bar.classList.add('show');
+  document.getElementById('updateProgFill').style.width =
+    Math.max(0, Math.min(100, pct)) + '%';
+  document.getElementById('updateText').textContent =
+    'در حال دانلود نسخه جدید… ' + faNum(Math.round(pct)) + '٪';
+};
+window.__barqUpdateDone = function (ok, msg) {
+  var btn = document.getElementById('updateBtn');
+  btn.disabled = false;
+  document.getElementById('updateProg').classList.remove('show');
+  if (ok) {
+    document.getElementById('updateText').textContent =
+      'دانلود تمام شد؛ نصب را تأیید کن.';
+  } else {
+    showUpdateBanner(true);
+    toast(msg || 'دانلود به‌روزرسانی ممکن نشد؛ از صفحه ریلیز دانلود کن.');
+  }
+};
+function startUpdate() {
+  if (!latestRelease) { checkForUpdate(true); return; }
+  var asset = pickUpdateAsset();
+  var btn = document.getElementById('updateBtn');
+  if (window.BarqNative && window.BarqNative.downloadUpdate && asset) {
+    btn.disabled = true;
+    document.getElementById('updateText').textContent = 'در حال دانلود نسخه جدید…';
+    document.getElementById('updateProg').classList.add('show');
+    document.getElementById('updateProgFill').style.width = '0%';
+    var r;
+    try { r = window.BarqNative.downloadUpdate(asset.url, asset.name); }
+    catch (e) { r = null; window.__barqUpdateDone(false); }
+    if (r && typeof r.then === 'function') {
+      r.then(function () { window.__barqUpdateDone(true); },
+             function () { window.__barqUpdateDone(false); });
+    }
+    return;
+  }
+  /* Web / unknown platform: open the release page. */
+  window.open(latestRelease.page || RELEASE_PAGE, '_blank', 'noopener');
+}
+document.getElementById('updateBtn').addEventListener('click', startUpdate);
+document.getElementById('updateDismiss').addEventListener('click', function () {
+  if (latestRelease) {
+    try { localStorage.setItem('offsoo.updateDismissed', latestRelease.version); }
+    catch (e) {}
+  }
+  document.getElementById('updateBanner').classList.remove('show');
+});
+document.getElementById('checkUpdateBtn').addEventListener('click', function () {
+  checkForUpdate(true);
+});
+document.getElementById('currentVersion').textContent = faNum(CURRENT_VERSION);
+
+/* ---------- in-page pre-outage alerts (web only; native arms its own) ----------
+   While the page is open, fire 30/2-minute alerts for EVERY upcoming
+   start of every location (overlapping outages included), honoring the
+   per-location toggles. Fired keys persist so reloads don't re-alert. */
+function checkPreAlerts() {
+  if (isNative()) return; /* Android/desktop native layers handle these */
+  var now = Date.now();
+  var fired = {};
+  try { fired = JSON.parse(localStorage.getItem('offsoo.firedAlerts') || '{}'); }
+  catch (e) { fired = {}; }
+  var changed = false;
+  locations.forEach(function (loc) {
+    var n = normNotify(loc);
+    (knownStarts(loc) || []).forEach(function (x) {
+      [30, 2].forEach(function (mins) {
+        if (mins === 30 && !n.pre30) return;
+        if (mins === 2 && !n.pre2) return;
+        var at = x.start - mins * 60000;
+        var key = loc.id + '|' + x.start + '|' + mins;
+        if (now >= at && now < x.start && !fired[key]) {
+          fired[key] = now; changed = true;
+          var body = faNum(mins) + ' دقیقه تا خاموشی ' + loc.name +
+            ' (ساعت ' + faNum(x.time) + ')';
+          if ('Notification' in window && Notification.permission === 'granted') {
+            try {
+              new Notification('OFFSOO — خاموشی نزدیک است',
+                { body: body, icon: 'icon.png', dir: 'rtl', lang: 'fa', tag: key });
+            } catch (e) { toast(body); }
+          } else toast(body);
+        }
+      });
+    });
+  });
+  Object.keys(fired).forEach(function (k) {
+    if (now - fired[k] > 3 * 24 * 3600 * 1000) { delete fired[k]; changed = true; }
+  });
+  if (changed) {
+    try { localStorage.setItem('offsoo.firedAlerts', JSON.stringify(fired)); }
+    catch (e) {}
+  }
+}
+
 /* ---------- init ---------- */
 applyTheme();
 tickClock();
-setInterval(function () { tickClock(); updateCounts(); }, 30000);
+setInterval(function () { tickClock(); updateCounts(); checkPreAlerts(); }, 30000);
 syncNotifyBtn();
 syncSettingsUi();
 loadCacheIntoState();
@@ -1433,6 +1711,8 @@ render();
 persistSchedule();
 scheduleNightly();
 autoFetchOnOpen();
+checkPreAlerts();
+setTimeout(function () { checkForUpdate(false); }, 1200);
 </script>
 
 <script>

@@ -78,25 +78,57 @@ final class Scheduler {
         return cal.getTimeInMillis();
     }
 
+    /** Unique identity per (location, outage start, minutes-before), so
+     *  overlapping outages (e.g. 09:00 and 09:45 the same day) each keep
+     *  their own 30/2-minute alarms instead of replacing each other.
+     *  PendingIntent identity ignores extras, so the data URI carries it. */
+    static android.net.Uri alarmData(String id, long startMs, int minutesBefore) {
+        return android.net.Uri.parse("offsoo://preoutage/"
+                + android.net.Uri.encode(id) + "/" + startMs + "/" + minutesBefore);
+    }
+
+    static int alarmCode(String id, long startMs, int minutesBefore) {
+        return 1_000_000 + Math.abs(
+                (id + "|" + startMs + "|" + minutesBefore).hashCode() % 1_000_000_000);
+    }
+
+    private static void cancelAlarm(Context ctx, AlarmManager am, int code,
+                                    android.net.Uri data) {
+        Intent intent = new Intent(ctx, PreOutageReceiver.class);
+        if (data != null) intent.setData(data);
+        PendingIntent pi = PendingIntent.getBroadcast(ctx, code, intent,
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        if (pi != null) {
+            am.cancel(pi);
+            pi.cancel();
+        }
+    }
+
     private static void schedulePreOutage(Context ctx, AlarmManager am) {
         // Cancel whatever was armed last time so removed/changed outages
         // and disabled toggles do not leave stale alarms behind.
         try {
+            // Legacy format (<=1.3.x): bare request codes, no data URI.
             JSONArray old = new JSONArray(
                     Prefs.of(ctx).getString(Prefs.KEY_ALARM_CODES, "[]"));
             for (int i = 0; i < old.length(); i++) {
-                Intent intent = new Intent(ctx, PreOutageReceiver.class);
-                PendingIntent pi = PendingIntent.getBroadcast(ctx, old.optInt(i),
-                        intent, PendingIntent.FLAG_NO_CREATE
-                                | PendingIntent.FLAG_IMMUTABLE);
-                if (pi != null) {
-                    am.cancel(pi);
-                    pi.cancel();
-                }
+                cancelAlarm(ctx, am, old.optInt(i), null);
+            }
+            Prefs.of(ctx).edit().remove(Prefs.KEY_ALARM_CODES).apply();
+        } catch (Exception ignored) {}
+        try {
+            JSONArray old = new JSONArray(
+                    Prefs.of(ctx).getString(Prefs.KEY_ALARMS, "[]"));
+            for (int i = 0; i < old.length(); i++) {
+                JSONObject a = old.optJSONObject(i);
+                if (a == null) continue;
+                cancelAlarm(ctx, am, a.optInt("code"),
+                        alarmData(a.optString("id", ""), a.optLong("start"),
+                                a.optInt("minutes")));
             }
         } catch (Exception ignored) {}
 
-        JSONArray codes = new JSONArray();
+        JSONArray alarms = new JSONArray();
         long now = System.currentTimeMillis();
         JSONArray schedule = Prefs.schedule(ctx);
         for (int i = 0; i < schedule.length(); i++) {
@@ -111,25 +143,30 @@ final class Scheduler {
             boolean pre30 = Prefs.notifyOn(loc, "pre30");
             boolean pre2 = Prefs.notifyOn(loc, "pre2");
             if (!pre30 && !pre2) continue;
+            // Every distinct start gets its own alerts, including
+            // overlapping outages; only exact duplicates are dropped.
+            java.util.TreeSet<Long> distinct = new java.util.TreeSet<>();
             for (int j = 0; j < starts.length(); j++) {
                 long start = starts.optLong(j, 0);
-                if (start <= now) continue;
-                if (pre30) arm(ctx, am, codes, id, name, start, 30, now);
-                if (pre2) arm(ctx, am, codes, id, name, start, 2, now);
+                if (start > now) distinct.add(start);
+            }
+            for (long start : distinct) {
+                if (pre30) arm(ctx, am, alarms, id, name, start, 30, now);
+                if (pre2) arm(ctx, am, alarms, id, name, start, 2, now);
             }
         }
         Prefs.of(ctx).edit()
-                .putString(Prefs.KEY_ALARM_CODES, codes.toString()).apply();
+                .putString(Prefs.KEY_ALARMS, alarms.toString()).apply();
     }
 
-    private static void arm(Context ctx, AlarmManager am, JSONArray codes,
+    private static void arm(Context ctx, AlarmManager am, JSONArray alarms,
                             String id, String name, long startMs,
                             int minutesBefore, long now) {
         long at = startMs - minutesBefore * 60_000L;
         if (at <= now) return;
-        int code = 1_000_000 + Math.abs(
-                (id + "|" + startMs + "|" + minutesBefore).hashCode() % 1_000_000_000);
+        int code = alarmCode(id, startMs, minutesBefore);
         Intent intent = new Intent(ctx, PreOutageReceiver.class);
+        intent.setData(alarmData(id, startMs, minutesBefore));
         intent.putExtra(EXTRA_ID, id);
         intent.putExtra(EXTRA_NAME, name);
         intent.putExtra(EXTRA_START_MS, startMs);
@@ -143,7 +180,14 @@ final class Scheduler {
             // tightest inexact option and keeps the 2-minute alert useful.
             am.setWindow(AlarmManager.RTC_WAKEUP, at, 60_000L, pi);
         }
-        codes.put(code);
+        try {
+            JSONObject a = new JSONObject();
+            a.put("code", code);
+            a.put("id", id);
+            a.put("start", startMs);
+            a.put("minutes", minutesBefore);
+            alarms.put(a);
+        } catch (Exception ignored) {}
     }
 
     static boolean exactAllowed(AlarmManager am) {

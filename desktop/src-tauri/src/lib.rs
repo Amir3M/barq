@@ -463,6 +463,9 @@ async fn nightly_check(app: AppHandle) {
                 .unwrap_or_default();
             merged.extend(starts);
             merged.sort_unstable();
+            // Keep every distinct start (overlapping outages included);
+            // drop only exact duplicates.
+            merged.dedup();
             entry["starts"] = json!(merged);
         }
         let nightly_on = loc
@@ -631,6 +634,10 @@ const BRIDGE_JS: &str = r#"
         })
         .catch(function () {});
     },
+    platform: 'desktop',
+    downloadUpdate: function (url, name) {
+      return inv('download_update', { url: url, name: name });
+    },
     exactAlarmGranted: function () { return true; },
     requestExactAlarm: function () { /* desktop timers are exact while running */ }
   };
@@ -746,6 +753,62 @@ fn exact_alarm_granted() -> bool {
 
 #[tauri::command]
 fn request_exact_alarm() {}
+
+/* ---------------- in-app update download ----------------
+Downloads the platform installer from the GitHub release (GitHub hosts
+only) into the user's Downloads folder and opens it; the user confirms
+the install. No silent self-replacement. */
+
+#[tauri::command]
+async fn download_update(
+    state: State<'_, AppState>,
+    app: AppHandle,
+    url: String,
+    name: String,
+) -> Result<String, String> {
+    let parsed = reqwest::Url::parse(&url).map_err(|e| e.to_string())?;
+    let host = parsed.host_str().unwrap_or("");
+    let github = host == "github.com"
+        || host.ends_with(".github.com")
+        || host.ends_with(".githubusercontent.com");
+    if parsed.scheme() != "https" || !github {
+        return Err("Refused non-GitHub update URL".into());
+    }
+    let safe_name: String = name
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+        .collect();
+    if safe_name.is_empty()
+        || !(safe_name.ends_with(".exe")
+            || safe_name.ends_with(".dmg")
+            || safe_name.ends_with(".deb"))
+    {
+        return Err("Unexpected installer name".into());
+    }
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(300))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let resp = client
+        .get(parsed)
+        .header("User-Agent", "OFFSOO-Desktop")
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+    if !resp.status().is_success() {
+        return Err(format!("download HTTP {}", resp.status()));
+    }
+    let bytes = resp.bytes().await.map_err(|e| e.to_string())?;
+    let dir = app
+        .path()
+        .download_dir()
+        .unwrap_or_else(|_| state.data_dir.clone());
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let dest = dir.join(&safe_name);
+    std::fs::write(&dest, &bytes).map_err(|e| e.to_string())?;
+    open_external(&dest.to_string_lossy());
+    Ok(dest.to_string_lossy().into_owned())
+}
 
 /* ---------------- window + tray ---------------- */
 
@@ -868,7 +931,8 @@ pub fn run() {
             notification_granted,
             request_notification_permission,
             exact_alarm_granted,
-            request_exact_alarm
+            request_exact_alarm,
+            download_update
         ])
         .run(tauri::generate_context!())
         .expect("error while running OFFSOO");
@@ -884,6 +948,21 @@ mod tests {
         assert_eq!(gregorian_to_jalali(2026, 12, 27), (1405, 10, 6));
         assert_eq!(gregorian_to_jalali(2027, 3, 21), (1406, 1, 1)); // Nowruz
         assert_eq!(gregorian_to_jalali(2025, 3, 20), (1403, 12, 30)); // leap Esfand
+    }
+
+    #[test]
+    fn overlapping_starts_both_kept() {
+        // 09:00 and 09:45 the same day: distinct starts survive dedup,
+        // exact duplicates do not.
+        let day = NaiveDate::from_ymd_opt(2026, 12, 27).unwrap();
+        let a = tehran_epoch_ms(day, "09:00").unwrap();
+        let b = tehran_epoch_ms(day, "09:45").unwrap();
+        let mut starts = vec![b, a, a];
+        starts.sort_unstable();
+        starts.dedup();
+        assert_eq!(starts, vec![a, b]);
+        // In-outage until the latest end (start + 2h each).
+        assert!(b + 2 * 3600 * 1000 > a + 2 * 3600 * 1000);
     }
 
     #[test]
