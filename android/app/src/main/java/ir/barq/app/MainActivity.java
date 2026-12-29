@@ -9,6 +9,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -108,14 +111,41 @@ public class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new Bridge(), "BarqNative");
         setContentView(webView);
+        hideStatusBar();
         webView.loadUrl("file:///android_asset/index.html");
 
         Scheduler.scheduleAll(this);
     }
 
+    /** Hides the phone status bar; swipe from the top edge reveals it
+     *  temporarily (immersive sticky / transient bars by swipe). */
+    private void hideStatusBar() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                c.setSystemBarsBehavior(
+                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                c.hide(WindowInsets.Type.statusBars());
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideStatusBar();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        hideStatusBar();
         // Re-arm alarms: exact-alarm permission or settings may have
         // changed while the app was in the background.
         Scheduler.scheduleAll(this);

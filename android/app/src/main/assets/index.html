@@ -420,6 +420,12 @@ html[data-theme="dark"] .topbar #notifyBtn[aria-pressed="false"]{color:#f4f4f5}
 .homecard .hc-refresh:disabled{opacity:.55}
 .homecard .hc-updated{font-size:12.5px;color:var(--muted);line-height:1.6}
 @media(max-width:360px){.homecard{padding:16px}.homecard .hc-clock{font-size:28px}.homecard .hc-refresh{padding:10px 16px;font-size:14px}}
+
+/* ===== v1.6.6: bottom shadow fade under floating nav (Muse-like) ===== */
+.bottomfade{position:fixed;left:0;right:0;bottom:0;height:calc(168px + env(safe-area-inset-bottom,0px));pointer-events:none;z-index:40;
+  background:linear-gradient(to top,var(--bg) 0,var(--bg) calc(54px + env(safe-area-inset-bottom,0px)),color-mix(in srgb,var(--bg) 72%,transparent) calc(96px + env(safe-area-inset-bottom,0px)),color-mix(in srgb,var(--bg) 0%,transparent) 100%)}
+.bottomnav{z-index:50}
+.wrap{padding-bottom:calc(164px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -535,6 +541,7 @@ html[data-theme="dark"] .topbar #notifyBtn[aria-pressed="false"]{color:#f4f4f5}
 </main>
 
 
+<div class="bottomfade" aria-hidden="true"></div>
 <nav class="bottomnav" aria-label="ناوبری اصلی">
   <button type="button" data-page="home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span class="navlabel">خانه</span></button>
   <button type="button" data-page="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span class="navlabel">تقویم/تاریخچه</span></button>
@@ -624,7 +631,7 @@ html[data-theme="dark"] .topbar #notifyBtn[aria-pressed="false"]{color:#f4f4f5}
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.6.5';
+var CURRENT_VERSION = '1.6.6';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
