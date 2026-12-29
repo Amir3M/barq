@@ -406,6 +406,20 @@ html[data-theme="light"] .bottomnav button.active .navlabel{color:#141414}
 html[data-theme="dark"] .topbar #themeBtn{color:#f4f4f5}
 html[data-theme="dark"] .topbar #notifyBtn[aria-pressed="false"]{color:#f4f4f5}
 .topbar #notifyBtn[aria-pressed="true"]{color:#141414}
+
+/* ===== v1.6.5: home clock/calendar/refresh card ===== */
+.homecard{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:20px 22px;margin:0 0 16px}
+.homecard .hc-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.homecard .hc-date{font-size:15px;font-weight:700;color:var(--ink);line-height:1.6}
+.homecard .hc-tomorrow{font-size:12.5px;color:var(--muted);line-height:1.6}
+.homecard .hc-clock{font-size:34px;font-weight:800;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.homecard .hc-clock small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);text-align:left}
+.homecard .hc-row{display:flex;align-items:center;gap:12px;margin-top:16px}
+.homecard .hc-refresh{flex:none;min-height:52px;padding:10px 22px;border-radius:999px;background:#FFD600;border:0;color:#141414;font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:8px}
+.homecard .hc-refresh svg{width:20px;height:20px;flex:none}
+.homecard .hc-refresh:disabled{opacity:.55}
+.homecard .hc-updated{font-size:12.5px;color:var(--muted);line-height:1.6}
+@media(max-width:360px){.homecard{padding:16px}.homecard .hc-clock{font-size:28px}.homecard .hc-refresh{padding:10px 16px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -425,7 +439,19 @@ html[data-theme="dark"] .topbar #notifyBtn[aria-pressed="false"]{color:#f4f4f5}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
     </button>
   </div>
-  <p class="today"><b id="todayFa">…</b><span id="clockFa"></span></p>
+  <section class="homecard" id="homeCard" aria-label="ساعت، تاریخ و به‌روزرسانی برنامه خاموشی">
+    <div class="hc-top">
+      <div>
+        <div class="hc-date" id="todayFa">…</div>
+        <div class="hc-tomorrow" id="tomorrowFa"></div>
+      </div>
+      <div class="hc-clock"><span id="clockFa">--:--</span><small>به وقت تهران</small></div>
+    </div>
+    <div class="hc-row">
+      <button class="hc-refresh" id="homeRefreshBtn" type="button" title="به‌روزرسانی برنامه خاموشی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span id="homeRefreshLabel">به‌روزرسانی برنامه خاموشی</span></button>
+      <span class="hc-updated" id="lastUpdatedFa" aria-live="polite"></span>
+    </div>
+  </section>
 
   <div class="exactbanner" id="exactBanner" role="alert">
     <span class="grow">⚠️ هشدارهای دقیق فعال نیست؛ هشدارهای قبل از خاموشی ممکن است دیر برسند.</span>
@@ -598,7 +624,7 @@ html[data-theme="dark"] .topbar #notifyBtn[aria-pressed="false"]{color:#f4f4f5}
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.6.4';
+var CURRENT_VERSION = '1.6.5';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
@@ -1383,11 +1409,10 @@ function refreshAll(opts) {
   opts = opts || {};
   if (refreshing || !locations.length) return Promise.resolve([]);
   refreshing = true;
-  var btn = document.getElementById('refreshBtn');
-  btn.disabled = true;
+  setRefreshBusy(true);
   return Promise.all(locations.map(function (l) { return refreshOne(l.id, opts); }))
     .then(function (results) {
-      refreshing = false; btn.disabled = false;
+      refreshing = false; setRefreshBusy(false); syncLastUpdated();
       if (opts.notify) notifySummary(results);
       return results;
     });
@@ -1625,20 +1650,50 @@ document.querySelectorAll('[data-close]').forEach(function (b) {
   b.addEventListener('click', function () { b.closest('dialog').close(); });
 });
 document.getElementById('heroAdd').addEventListener('click', function () { editingId = null; picked = null; openMap(null); });
-document.getElementById('refreshBtn').addEventListener('click', function () {
+function setRefreshBusy(busy) {
+  ['refreshBtn', 'homeRefreshBtn'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b) b.disabled = busy;
+  });
+  var lbl = document.getElementById('homeRefreshLabel');
+  if (lbl) lbl.textContent = busy ? 'در حال به‌روزرسانی…' : 'به‌روزرسانی برنامه خاموشی';
+  if (busy) {
+    var lu = document.getElementById('lastUpdatedFa');
+    if (lu) lu.textContent = 'در حال گرفتن برنامه خاموشی…';
+  }
+}
+function syncLastUpdated() {
+  var el = document.getElementById('lastUpdatedFa');
+  if (!el || refreshing) return;
+  var latest = 0;
+  locations.forEach(function (l) {
+    var st = state[l.id], entry = outageCache[l.id];
+    if (st && st.fetchedAt) latest = Math.max(latest, st.fetchedAt);
+    if (entry && entry.fetchedAt) latest = Math.max(latest, entry.fetchedAt);
+  });
+  el.textContent = latest
+    ? 'آخرین به‌روزرسانی: ' + fetchedLabel(latest) + ' به وقت تهران'
+    : 'هنوز به‌روزرسانی نشده';
+}
+function onRefreshClick() {
   checkForUpdate(false);
   if (!locations.length) { toast('اول یک موقعیت انتخاب کن.'); return; }
   refreshAll({ notify: false });
-});
+}
+document.getElementById('refreshBtn').addEventListener('click', onRefreshClick);
+document.getElementById('homeRefreshBtn').addEventListener('click', onRefreshClick);
 
 /* ---------- header clock / notifications / PWA ---------- */
 function tickClock() {
   var tt = todayTomorrow(), t = tehranNow();
   document.getElementById('todayFa').textContent =
     'امروز ' + faDateLabel(tt.today.jalali, tt.today.greg.dow);
+  document.getElementById('tomorrowFa').textContent =
+    'فردا ' + faDateLabel(tt.tomorrow.jalali, tt.tomorrow.greg.dow);
   document.getElementById('clockFa').textContent =
-    'ساعت ' + faNum(String(t.hh).padStart(2, '0') + ':' + String(t.mm).padStart(2, '0')) +
-    ' به وقت تهران';
+    faNum(String(t.hh).padStart(2, '0') + ':' + String(t.mm).padStart(2, '0') +
+          ':' + String(t.ss).padStart(2, '0'));
+  syncLastUpdated();
 }
 var notifyBtn = document.getElementById('notifyBtn');
 function syncNotifyBtn() {
@@ -2254,7 +2309,7 @@ function showPage(p) {
     var el = document.getElementById(x + 'Page');
     if (el) el.hidden = x !== p;
   });
-  ['hero','cards','dashHead','homeNote'].forEach(function (id) {
+  ['hero','cards','dashHead','homeNote','homeCard'].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.style.display = p === 'home' ? '' : 'none';
   });
@@ -2565,7 +2620,8 @@ function initCardMenu() {
 /* ---------- init ---------- */
 applyTheme();
 tickClock();
-setInterval(function () { tickClock(); updateCounts(); checkPreAlerts(); }, 30000);
+setInterval(tickClock, 1000);
+setInterval(function () { updateCounts(); checkPreAlerts(); }, 30000);
 syncNotifyBtn();
 syncSettingsUi();
 loadCacheIntoState();
