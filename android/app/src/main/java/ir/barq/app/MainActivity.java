@@ -15,6 +15,8 @@ import android.os.Looper;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -60,6 +62,21 @@ public class MainActivity extends Activity {
 
         statusDark = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        // Edge-to-edge BEFORE any content: without this (and without the
+        // display-cutout mode) Samsung/OneUI letterboxes the punch-hole
+        // camera area with a pure-black strip above the app background.
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+        }
         applyStatusBar();
         webView = new WebView(this);
         webView.setBackgroundColor(statusDark
@@ -119,7 +136,17 @@ public class MainActivity extends Activity {
             }
         });
         webView.addJavascriptInterface(new Bridge(), "BarqNative");
-        setContentView(webView);
+        FrameLayout rootView = new FrameLayout(this);
+        rootView.setBackgroundColor(statusDark
+                ? Color.parseColor("#0c0c0e") : Color.parseColor("#f5f5f3"));
+        rootView.setFitsSystemWindows(false);
+        rootView.setPadding(0, 0, 0, 0);
+        webView.setFitsSystemWindows(false);
+        webView.setPadding(0, 0, 0, 0);
+        rootView.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(rootView);
         applyStatusBar();
         webView.loadUrl("file:///android_asset/index.html");
 
@@ -139,9 +166,19 @@ public class MainActivity extends Activity {
         View content = getWindow().findViewById(android.R.id.content);
         if (content != null) content.setBackgroundColor(bg);
         if (webView != null) webView.setBackgroundColor(bg);
-        getWindow().setStatusBarColor(bg);
+        // Transparent: the page/window background (bg) shows through,
+        // so the top area is exactly the app background, never black.
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(
                 statusDark ? Color.parseColor("#101115") : Color.parseColor("#e9e9e6"));
+        if (Build.VERSION.SDK_INT >= 29) {
+            getWindow().setStatusBarContrastEnforced(false);
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
+        View decor = getWindow().getDecorView();
+        decor.setFitsSystemWindows(false);
+        decor.setPadding(0, 0, 0, 0);
+        if (content != null) { content.setFitsSystemWindows(false); content.setPadding(0,0,0,0); }
         if (Build.VERSION.SDK_INT >= 30) {
             // Let content draw into the status-bar area (page bg fills it).
             getWindow().setDecorFitsSystemWindows(false);

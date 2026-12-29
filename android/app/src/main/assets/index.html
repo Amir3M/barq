@@ -449,6 +449,38 @@ html[data-theme="dark"]{--fade:#101115}
 .topclockbar #miniNotifyBtn[aria-pressed="true"]{background:#FFD600;border-color:#FFD600;color:#141414}
 .topclockbar .tc-btn:disabled{opacity:.5}
 @media(max-width:380px){.topclockbar{gap:4px}.topclockbar .tc-center{gap:5px;padding:0 1px}.topclockbar .tc-date{font-size:11.5px}.topclockbar .tc-time{font-size:14.5px}}
+
+/* ===== v1.7.1: separate scroll islands + icon centering audit ===== */
+html,body{background:var(--bg)}
+.topclockbar{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;gap:8px;align-items:center}
+.topclockbar .tc-center{height:44px;padding:0 16px;border-radius:999px;display:flex;align-items:center;gap:8px;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.topclockbar .tc-btn{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;padding:0;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.topclockbar .tc-btn svg{display:block;width:19px;height:19px;margin:0}
+.topclockbar .tc-btn img{width:44px;height:44px;display:block}
+.topclockbar .tc-logo{border:1px solid var(--line)}
+@media(max-width:380px){.topclockbar{gap:5px}.topclockbar .tc-center{padding:0 10px}}
+/* icon centering everywhere */
+button svg,.avatar svg,.iconbtn svg,.toolbtn svg{display:block;flex:none;margin:0}
+.iconbtn,.toolbtn,.addmini{display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0}
+#themeIcon,#miniThemeIcon{display:flex;align-items:center;justify-content:center;line-height:1}
+#themeIcon svg{width:24px;height:24px;display:block}
+#miniThemeIcon svg{width:19px;height:19px;display:block}
+.avatar{display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.avatar svg{margin:auto}
+.avatar.sm{width:40px;height:40px;border-radius:14px}
+.avatar.sm svg{width:20px;height:20px}
+.alerthead{display:flex;align-items:center;gap:10px}
+.bottomnav button{align-items:center;justify-content:center;line-height:1}
+.bottomnav button svg{margin:0 auto}
+.cardtools2 button,.hc-refresh,.refreshbig,.bigbtn,#addMore,button.mini,.checkbtn,.menuitems button,.updatebanner .upd,.exactbanner button{display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
+.cardtools2 svg,.hc-refresh svg,.refreshbig svg,.bigbtn svg,#addMore svg{align-self:center}
+.draghandle{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.chartrow small{display:flex;align-items:center;justify-content:center;line-height:1}
 </style>
 </head>
 <body>
@@ -647,7 +679,7 @@ html[data-theme="dark"]{--fade:#101115}
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.7.0';
+var CURRENT_VERSION = '1.7.1';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
