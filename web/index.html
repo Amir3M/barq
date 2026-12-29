@@ -292,7 +292,13 @@ select,input[type=time]{background:var(--surface2);color:var(--ink);border:1px s
 .smallprint{font-size:.74rem;color:var(--muted);margin-top:8px}
 /* Compact dashboard */
 .wrap{padding:10px 12px 80px;max-width:560px}.topbar{gap:6px}.brand h1{font-size:19px}.brand small{font-size:10px;white-space:nowrap}#themeBtn,#settingsBtn{display:none}.topbar .iconbtn,.topbar .addmini{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:12px}.today{font-size:11px;margin:5px 0}.dashhead{margin:8px 0 4px}.dashhead .small{font-size:10px}.cards{gap:8px;margin-top:0}.card{padding:7px 10px;margin:0;border-radius:16px;line-height:1.35}.card::before{display:none}.cardhead{gap:7px}.cardhead>div:nth-child(2){min-width:0;flex:1}.cardhead h2{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cardhead .feeder{display:none}.avatar{width:32px;height:32px;background:var(--surface2);color:var(--ink)!important}.cardtools{gap:2px}.cardtools .toolbtn{width:40px;height:40px;border:0;background:transparent}.cardtools .sr{display:none}.draghandle svg{width:20px;height:20px}.count{margin:0 0 3px}.countbar{display:none}.count-label{font-size:11px;margin:0;gap:5px;flex-wrap:wrap}.count-label .when{font-size:10px}.c-red .count-label>span:first-child{color:var(--err)}.c-green .count-label>span:first-child{color:var(--ok)}.compact-days{display:grid;gap:3px;margin:4px 0}.compact-day{display:flex;align-items:baseline;gap:8px;justify-content:space-between;font-size:11px}.compact-day>span{color:var(--muted);flex:none}.compact-day b{font-size:14px;text-align:left;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.compact-day b.empty{font-size:11px;font-weight:500;color:var(--muted)}.predline{margin:3px 0 0;padding:3px 0 0;font-size:10px;border-top:1px solid var(--line)}.cardtools2{margin:0;border:0;gap:2px}.cardtools2 button{min-height:40px;font-size:11px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 2px}.cardtools2 svg{width:15px;height:15px;flex:none}.card .state{margin:3px 0;padding:4px 6px;font-size:11px}.card .state p{margin:0 0 3px}.card .changed{margin:0;font-size:10px}#addMore{display:none}.bottomnav button.active{box-shadow:none;background:var(--surface2)}.bottomnav button.active svg{color:#a38200}html[data-theme="dark"] .bottomnav button.active svg{color:var(--yellow)}#cardMenuDialog .sheet,#feedbackDialog .sheet{overflow:auto;padding:12px}#menuOutages .outage{padding:8px 0}#homeNote{font-size:11px;margin-top:10px}@media(max-width:360px){.brand small{display:none}.card{padding:6px 8px}.cardtools .toolbtn{width:36px}.compact-day b{font-size:13px}}
-</style>
+/* v1.5.2 readable compact dashboard */
+.today{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 10px;font-size:14px}.today b{font-size:17px;font-weight:750}.today #clockFa{font-size:15px;color:var(--ink);font-weight:650}
+.cards{gap:12px}.card{padding:10px 12px;border-radius:18px}.cardhead h2{font-size:17px}.card .avatar{background:var(--card,#FFD600);color:var(--avatar-ink,#fff)!important;width:34px;height:34px}.alerthead .avatar{color:var(--avatar-ink,#fff)!important}
+.countbar{display:block;height:5px;margin:4px 0}.count-label{font-size:13px;gap:6px}.count-label .when{font-size:12px}.compact-day{font-size:12px;gap:6px}.compact-day b{font-size:16px}.compact-day b.empty{font-size:13px}.compact-days{gap:4px;margin:5px 0}.predline{font-size:12px;padding:5px 0 0}.cardtools2 button{font-size:12px;min-height:44px}.dashhead .small{font-size:11px}.dashhead h2{font-size:16px}#addMore{display:flex;min-height:46px;margin-top:2px}.bottomnav{background:var(--bg);border:0;padding:7px 4px max(7px,env(safe-area-inset-bottom))}.bottomnav button,.bottomnav button.active{background:transparent;box-shadow:none;border:0;border-radius:0;font-size:11px;gap:4px}.bottomnav button svg{width:24px;height:24px}.bottomnav button.active{color:var(--ink)}.bottomnav button.active svg{color:var(--ink)}
+#settingsPagePanel #settingsBox{display:block!important;position:static;width:100%;max-width:none;border:0;padding:0;background:transparent;box-shadow:none}.settings h3{font-size:16px}.settings .small{font-size:13px}.settings .sect{padding-top:14px;margin-top:14px}.settings .checkbtn{min-height:44px}
+#alertsList .notifyrow{display:grid;gap:0;border:0;margin:0;padding:0}.notifyrow .nlabel{display:none}.notifyrow .nchip,.notifyrow .nchip[aria-pressed="true"]{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;border:0;border-radius:0;background:transparent;color:var(--ink);font-size:14px;font-weight:500;padding:5px 0}.switchtrack{width:42px;height:24px;border-radius:20px;background:var(--surface2);border:1px solid var(--muted);position:relative;flex:none}.switchtrack:after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:var(--muted)}.nchip[aria-pressed="true"] .switchtrack{background:#FFD600;border-color:#FFD600}.nchip[aria-pressed="true"] .switchtrack:after{right:21px;background:#161616}.alerthead b{font-size:16px}.alertloc{padding:10px 0}.alerthead{margin-bottom:5px}
+@media(max-width:360px){.card{padding:8px 9px}.compact-day b{font-size:14px}.today b{font-size:15px}.today #clockFa{font-size:13px}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -314,7 +320,7 @@ select,input[type=time]{background:var(--surface2);color:var(--ink);border:1px s
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
     </button>
   </div>
-  <p class="today"><b id="todayFa">…</b> · <span id="clockFa"></span></p>
+  <p class="today"><b id="todayFa">…</b><span id="clockFa"></span></p>
 
   <div class="exactbanner" id="exactBanner" role="alert">
     <span class="grow">⚠️ هشدارهای دقیق فعال نیست؛ هشدارهای قبل از خاموشی ممکن است دیر برسند.</span>
@@ -335,7 +341,7 @@ select,input[type=time]{background:var(--surface2);color:var(--ink);border:1px s
     </div>
     <div class="sect">
     <h3>ساعت‌های بررسی شبانه برنامه فردا</h3>
-    <p class="small">به وقت تهران. اعلان هر موقعیت را روی کارت خودش تنظیم کن.</p>
+    <p class="small">به وقت تهران. اعلان هر موقعیت را در صفحه اعلان‌ها تنظیم کن.</p>
     <div class="hourchips" id="hourChips" role="group" aria-label="ساعت‌های بررسی شبانه به وقت تهران"></div>
     <p class="small" id="settingsHint"></p>
     </div>
@@ -406,7 +412,7 @@ select,input[type=time]{background:var(--surface2);color:var(--ink);border:1px s
   </section>
   <section class="page" id="settingsPage" hidden aria-label="تنظیمات">
     <h2 class="pagetitle">تنظیمات</h2>
-    <div class="panel" id="settingsPagePanel"></div>
+    <div class="panel" id="settingsPagePanel"></div><div class="panel"><h3>درباره OFFSOO</h3><p>پیش از تاریکی، باخبر شو. برنامه اطلاع‌رسانی و پیش‌بینی احتمالی خاموشی برق مازندران.</p><p class="small">منبع رسمی: <a href="https://khamooshi.maztozi.ir/">سامانه شرکت توزیع برق مازندران</a></p><p class="small">ساعت پایان تقریبی است و پیش‌بینی جایگزین برنامه رسمی نیست.</p></div><div class="panel"><h3>حساب کاربری</h3><p>اتصال به حساب گوگل</p><span class="small">به‌زودی · هنوز فعال نیست</span></div>
   </section>
   <section class="note" id="homeNote">
     <p>آخرین برنامه گرفته‌شده روی گوشی ذخیره می‌شود و آفلاین هم دیده می‌شود. برای تازه‌کردن، دکمه «به‌روزرسانی با میانبر» را بزن؛ میان‌بُر OFFSOO داده را از سامانه می‌گیرد و به همین صفحه برمی‌گرداند. در آیفون اعلان پس‌زمینه ممکن نیست.</p>
@@ -504,7 +510,7 @@ select,input[type=time]{background:var(--surface2);color:var(--ink);border:1px s
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.5.1';
+var CURRENT_VERSION = '1.5.2';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
@@ -1038,9 +1044,9 @@ function cardBody(loc) {
   function day(label,date){
     var list=r.list.filter(function(o){return o.date===date;});
     var ranges=list.map(function(o){var end=endApprox(o.time);return faNum(o.time||'—')+(end?' – '+faNum(end):'');});
-    return '<div class="compact-day"><span>'+label+'</span><b class="'+(ranges.length?'':'empty')+'">'+(ranges.length?'<bdi dir="ltr">'+esc(ranges.join(' / '))+'</bdi>':'ثبت نشده')+'</b></div>';
+    return '<div class="compact-day"><span>'+label+' · '+esc(faNum(date || ''))+'</span><b class="'+(ranges.length?'':'empty')+'">'+(ranges.length?'<bdi dir="ltr">'+esc(ranges.join(' / '))+' ≈'+'</bdi>':'ثبت نشده')+'</b></div>';
   }
-  return countHtml(loc)+'<div class="compact-days" title="پایان بازه‌ها تقریبی است">'+day('امروز · رسمی ≈',r.today)+day('فردا · رسمی ≈',r.tomorrow)+'</div>'+
+  return countHtml(loc)+'<div class="compact-days" title="پایان بازه‌ها تقریبی است">'+day('امروز · رسمی',r.today)+day('فردا · رسمی',r.tomorrow)+'</div>'+
     (st.changed?'<span class="changed">برنامه تغییر کرده</span>':'')+
     (st.fetchErr?'<div class="state err">داده ذخیره‌شده · به‌روزرسانی ناموفق <button class="retry" data-bridge="'+loc.id+'">به‌روزرسانی با میانبر</button></div>':'');
 }
@@ -1055,10 +1061,10 @@ function notifyRowHtml(loc) {
   var n = normNotify(loc);
   function chip(key, label) {
     return '<button type="button" class="nchip" data-notify="' + loc.id + ':' + key +
-      '" aria-pressed="' + (n[key] ? 'true' : 'false') + '">' + label + '</button>';
+      '" role="switch" aria-checked="' + (n[key] ? 'true' : 'false') + '" aria-pressed="' + (n[key] ? 'true' : 'false') + '"><span>' + label + '</span><span class="switchtrack" aria-hidden="true"></span></button>';
   }
   var h = '<div class="notifyrow"><span class="nlabel">اعلان:</span>' +
-    chip('nightly', 'شبانه') + chip('pre30', '۳۰ دقیقه قبل') + chip('pre2', '۲ دقیقه قبل') + '</div>';
+    chip('nightly', 'اعلان شبانه') + chip('pre30', '۳۰ دقیقه قبل') + chip('pre2', '۲ دقیقه قبل') + '</div>';
   if (isNative() && !exactGranted() && (n.nightly || n.pre30 || n.pre2))
     h += '<div class="exactwarn">⚠️ اعلان‌ها نیاز به دسترسی هشدار دقیق دارند</div>';
   return h;
@@ -1192,7 +1198,7 @@ function render() {
   heroEl.style.display = locations.length ? 'none' : '';
   var h = locations.map(function (loc) {
     return '<article class="card" data-card="' + loc.id + '" style="--card:' + esc(loc.color) + '">' +
-      '<div class="cardhead"><div class="avatar" style="color:' + avatarInk(loc.color) + '">' + iconSvg(loc.icon) + '</div>' +
+      '<div class="cardhead"><div class="avatar" style="--avatar-ink:' + avatarInk(loc.color) + '">' + iconSvg(loc.icon) + '</div>' +
       '<div><h2>' + esc(loc.name) + '</h2>' +
       (loc.pgds ? '<div class="feeder">فیدر: <span dir="ltr">' + esc(loc.pgds) + '</span></div>' : '') +
       '</div><div class="cardtools">' +
@@ -1602,7 +1608,7 @@ function syncNotifyBtn() {
 notifyBtn.addEventListener('click', function () {
   if (isNative()) {
     if (window.BarqNative.notificationGranted && window.BarqNative.notificationGranted()) {
-      toast('اعلان روشن است؛ اعلان هر موقعیت روی کارت خودش تنظیم می‌شود.');
+      toast('اعلان روشن است؛ اعلان هر موقعیت در صفحه اعلان‌ها تنظیم می‌شود.');
     } else if (window.BarqNative.requestNotificationPermission) {
       window.BarqNative.requestNotificationPermission();
       toast('اجازه اعلان را در پنجره سیستم تأیید کن.');
@@ -1678,10 +1684,10 @@ document.getElementById('settingsBtn').addEventListener('click', function (e) {
 });
 document.addEventListener('click', function (e) {
   var box = document.getElementById('settingsBox');
-  if (box.classList.contains('open') && !box.contains(e.target)) setSettingsOpen(false);
+  if (currentPage !== 'settings' && box.classList.contains('open') && !box.contains(e.target)) setSettingsOpen(false);
 });
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') setSettingsOpen(false);
+  if (e.key === 'Escape' && currentPage !== 'settings') setSettingsOpen(false);
 });
 document.getElementById('exactBtn').addEventListener('click', function () {
   if (window.BarqNative && window.BarqNative.requestExactAlarm)
@@ -2464,6 +2470,7 @@ function showPage(p) {
   });
   if (p === 'calendar') renderHistoryPage();
   if (p === 'alerts') renderAlertsPage();
+  if (p === 'settings') { document.getElementById('settingsBox').classList.add('open'); syncSettingsUi(); }
   window.scrollTo(0, 0);
 }
 function locById(id) { return locations.find(function (l) { return l.id === id; }); }
