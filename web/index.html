@@ -95,6 +95,17 @@ button{cursor:pointer}
 .checkbtn{border:1px solid var(--line);background:var(--surface2);border-radius:999px;
   padding:6px 15px;font-weight:700;min-height:38px}
 .checkbtn:disabled{opacity:.55;cursor:wait}
+.update-status{transition:opacity .45s ease}
+.update-status.is-blue{color:#3b82f6;font-weight:700}
+.update-status.is-error{color:#e5484d;font-weight:700}
+.update-status.is-fading{opacity:0}
+.aboutupdate{margin-top:12px;padding:14px 16px;border:1px solid #22a35a;border-radius:22px;background:var(--ok-bg)}
+.aboutupdate[hidden]{display:none}
+.aboutupdate-text{color:#22a35a;font-weight:800;line-height:1.8}
+.aboutupdate.is-error{border-color:#e5484d;background:rgba(229,72,77,.08)}
+.aboutupdate.is-error .aboutupdate-text{color:#e5484d}
+.aboutupdate-btn{margin-top:10px;min-height:52px;padding:12px 28px;border:0;border-radius:999px;background:#22a35a;color:#fff;font-size:15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
+.aboutupdate-btn:disabled{opacity:.6;cursor:wait}
 .settings h3{margin:0 0 2px;font-size:.95rem}
 .settings .small{margin:0}
 .hourchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -368,9 +379,153 @@ button.mini{min-height:48px;padding:8px 18px;border-radius:999px;font-size:14px}
 .note{font-size:13.5px;margin-top:20px}
 .toast{bottom:calc(104px + env(safe-area-inset-bottom));border-radius:20px}
 @media(max-width:360px){.card{padding:18px}.compact-day b{font-size:22px}.bottomnav button{font-size:11.5px;padding:6px 4px}}
+
+/* ===== v1.6.1 fixes: bottom nav, header bell, per-card alert toggles ===== */
+.bottomnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;overflow:hidden}
+.bottomnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:58px;min-height:58px;max-height:58px;border-radius:999px;overflow:hidden;white-space:nowrap}
+.bottomnav button.active{border-radius:999px}
+.bottomnav button svg{flex:none}
+.topbar #notifyBtn{color:var(--ink);background:var(--surface);border:1px solid var(--line)}
+.topbar #notifyBtn[aria-pressed="true"]{color:#141414;background:#FFD600;border-color:#FFD600}
+.topbar #notifyBtn svg{stroke:currentColor;opacity:1}
+.card .notifyrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex-wrap:nowrap}
+.card .notifyrow .nchip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-width:0;min-height:52px;padding:7px 4px;border-radius:18px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);font-size:11.5px;font-weight:600;line-height:1.3;text-align:center}
+.card .notifyrow .nchip .switchtrack{display:block;width:34px;height:20px;border-radius:999px;background:transparent;border:1.5px solid var(--muted);position:relative;flex:none}
+.card .notifyrow .nchip .switchtrack:after{content:"";position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:var(--muted)}
+.card .notifyrow .nchip[aria-pressed="true"]{background:var(--surface2);border-color:#FFD600;color:var(--ink)}
+.card .notifyrow .nchip[aria-pressed="true"] .switchtrack{background:#FFD600;border-color:#FFD600}
+.card .notifyrow .nchip[aria-pressed="true"] .switchtrack:after{right:16px;background:#141414}
+
+/* ===== v1.6.2: stable bottom nav + settings hour toggles ===== */
+.bottomnav{height:72px;padding:5px;gap:4px;align-items:stretch}
+.bottomnav button{height:60px;min-height:60px;max-height:60px;padding:0;margin:0;border:0;gap:3px;line-height:1.2;font-size:12px;transform:none;transition:background-color .15s,color .15s}
+.bottomnav button svg{display:block;width:22px;height:22px;min-width:22px;min-height:22px;flex:0 0 22px;stroke-width:1.9}
+.bottomnav .navlabel{display:block;height:16px;line-height:16px;white-space:nowrap}
+#hourChips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#hourChips .hourchip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:58px;padding:8px 4px;border-radius:18px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);font-size:13.5px;font-weight:650;line-height:1.3;text-align:center}
+#hourChips .hourchip .switchtrack{display:block;width:34px;height:20px;border-radius:999px;background:transparent;border:1.5px solid var(--muted);position:relative;flex:none}
+#hourChips .hourchip .switchtrack:after{content:"";position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:var(--muted)}
+#hourChips .hourchip[aria-pressed="true"]{background:var(--surface2);border-color:#FFD600;color:var(--ink)}
+#hourChips .hourchip[aria-pressed="true"] .switchtrack{background:#FFD600;border-color:#FFD600}
+#hourChips .hourchip[aria-pressed="true"] .switchtrack:after{right:16px;background:#141414}
+#themeChips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#themeChips .hourchip{width:100%;min-width:0;min-height:48px;padding:8px 6px;font-size:14.5px}
+@media(max-width:360px){.bottomnav button{font-size:11px;padding:0}#hourChips .hourchip{font-size:12.5px}}
+
+/* ===== v1.6.3: nav/header icon contrast (dark active icon was yellow-on-yellow) ===== */
+html[data-theme="dark"] .bottomnav button{color:#c9c9d1}
+html[data-theme="dark"] .bottomnav button svg{color:#c9c9d1;stroke:currentColor;opacity:1}
+html[data-theme="dark"] .bottomnav button .navlabel{color:#c9c9d1}
+html[data-theme="dark"] .bottomnav button.active{background:#FFD600;color:#141414}
+html[data-theme="dark"] .bottomnav button.active svg{color:#141414;stroke:currentColor;opacity:1}
+html[data-theme="dark"] .bottomnav button.active .navlabel{color:#141414}
+html[data-theme="light"] .bottomnav button{color:#55555e}
+html[data-theme="light"] .bottomnav button svg{color:#55555e;stroke:currentColor;opacity:1}
+html[data-theme="light"] .bottomnav button .navlabel{color:#55555e}
+html[data-theme="light"] .bottomnav button.active{background:#FFD600;color:#141414}
+html[data-theme="light"] .bottomnav button.active svg{color:#141414;stroke:currentColor;opacity:1}
+html[data-theme="light"] .bottomnav button.active .navlabel{color:#141414}
+.topbar .iconbtn{color:var(--ink)}
+.topbar .iconbtn svg{stroke:currentColor;opacity:1}
+html[data-theme="dark"] .topbar #themeBtn{color:#f4f4f5}
+html[data-theme="dark"] .topbar #notifyBtn[aria-pressed="false"]{color:#f4f4f5}
+.topbar #notifyBtn[aria-pressed="true"]{color:#141414}
+
+/* ===== v1.6.5: home clock/calendar/refresh card ===== */
+.homecard{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:20px 22px;margin:0 0 16px}
+.homecard .hc-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.homecard .hc-date{font-size:15px;font-weight:700;color:var(--ink);line-height:1.6}
+.homecard .hc-tomorrow{font-size:12.5px;color:var(--muted);line-height:1.6}
+.homecard .hc-clock{font-size:34px;font-weight:800;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.homecard .hc-clock small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);text-align:left}
+.homecard .hc-row{display:flex;align-items:center;gap:12px;margin-top:16px}
+.homecard .hc-refresh{flex:none;min-height:52px;padding:10px 22px;border-radius:999px;background:#FFD600;border:0;color:#141414;font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:8px}
+.homecard .hc-refresh svg{width:20px;height:20px;flex:none}
+.homecard .hc-refresh:disabled{opacity:.55}
+.homecard .hc-updated{font-size:12.5px;color:var(--muted);line-height:1.6}
+@media(max-width:360px){.homecard{padding:16px}.homecard .hc-clock{font-size:28px}.homecard .hc-refresh{padding:10px 16px;font-size:14px}}
+
+/* ===== v1.6.7: sampled bottom-box fade + custom top clock bar ===== */
+:root{--fade:#e9e9e6}
+html[data-theme="dark"]{--fade:#101115}
+.bottomfade{position:fixed;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom,0px));pointer-events:none;z-index:40;
+  background:linear-gradient(to top,var(--fade) 0,var(--fade) calc(52px + env(safe-area-inset-bottom,0px)),color-mix(in srgb,var(--fade) 55%,transparent) calc(78px + env(safe-area-inset-bottom,0px)),color-mix(in srgb,var(--fade) 0%,transparent) 100%)}
+.bottomnav{z-index:50}
+.wrap{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
+.topclockbar{position:fixed;top:6px;left:50%;transform:translate(-50%,-14px);z-index:60;pointer-events:none;
+  display:flex;align-items:center;gap:10px;padding:7px 18px;border-radius:999px;white-space:nowrap;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.22);
+  opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s}
+.topclockbar.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.topclockbar .tc-date{font-size:13px;font-weight:650;color:var(--muted)}
+.topclockbar .tc-time{font-size:16px;font-weight:850;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.topclockbar .tc-dot{width:5px;height:5px;border-radius:50%;background:#FFD600;flex:none}
+
+/* ===== v1.6.10: equal small icons beside scroll clock ===== */
+.topclockbar{gap:6px;padding:5px 6px;max-width:96vw;pointer-events:none}
+.topclockbar.show{pointer-events:auto}
+.topclockbar .tc-center{display:flex;align-items:center;gap:8px;padding:0 4px;min-width:0}
+.topclockbar .tc-btn{width:36px;height:36px;min-width:36px;min-height:36px;flex:0 0 36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.topclockbar .tc-btn svg{width:18px;height:18px;flex:none;stroke:currentColor;opacity:1}
+.topclockbar .tc-btn img{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block}
+.topclockbar .tc-logo{border:0;background:transparent;overflow:hidden}
+.topclockbar #miniNotifyBtn[aria-pressed="true"]{background:#FFD600;border-color:#FFD600;color:#141414}
+.topclockbar .tc-btn:disabled{opacity:.5}
+@media(max-width:380px){.topclockbar{gap:4px}.topclockbar .tc-center{gap:5px;padding:0 1px}.topclockbar .tc-date{font-size:11.5px}.topclockbar .tc-time{font-size:14.5px}}
+
+/* ===== v1.7.1: separate scroll islands + icon centering audit ===== */
+html,body{background:var(--bg)}
+.topclockbar{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;gap:8px;align-items:center}
+.topclockbar .tc-center{height:44px;padding:0 16px;border-radius:999px;display:flex;align-items:center;gap:8px;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.topclockbar .tc-btn{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;padding:0;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.topclockbar .tc-btn svg{display:block;width:19px;height:19px;margin:0}
+.topclockbar .tc-btn img{width:44px;height:44px;display:block}
+.topclockbar .tc-logo{border:1px solid var(--line)}
+@media(max-width:380px){.topclockbar{gap:5px}.topclockbar .tc-center{padding:0 10px}}
+/* ===== v1.7.2: smaller scroll islands, clear of punch-hole camera ===== */
+.topclockbar{top:calc(30px + env(safe-area-inset-top,0px));gap:6px}
+.topclockbar .tc-center{height:37px;padding:0 12px;gap:6px}
+.topclockbar .tc-btn{width:37px;height:37px;min-width:37px;min-height:37px;flex:0 0 37px}
+.topclockbar .tc-btn svg{width:16px;height:16px}
+.topclockbar .tc-btn img{width:37px;height:37px}
+#miniThemeIcon svg{width:16px;height:16px}
+.topclockbar .tc-date{font-size:12px}
+.topclockbar .tc-time{font-size:14.5px}
+@media(max-width:380px){.topclockbar{top:calc(28px + env(safe-area-inset-top,0px));gap:4px}.topclockbar .tc-center{padding:0 9px}.topclockbar .tc-date{font-size:11px}.topclockbar .tc-time{font-size:13.5px}}
+/* ===== v1.7.4: islands a bit higher, camera above island row ===== */
+.topclockbar{top:calc(8px + env(safe-area-inset-top,0px))}
+.topfade{position:fixed;left:0;right:0;top:0;height:calc(80px + env(safe-area-inset-top,0px));pointer-events:none;z-index:55;opacity:0;transition:opacity .18s ease;
+  background:linear-gradient(to bottom,var(--bg) 0,var(--bg) calc(26px + env(safe-area-inset-top,0px)),color-mix(in srgb,var(--bg) 55%,transparent) calc(50px + env(safe-area-inset-top,0px)),color-mix(in srgb,var(--bg) 0%,transparent) 100%)}
+.topfade.show{opacity:1}
+@media(max-width:380px){.topclockbar{top:calc(7px + env(safe-area-inset-top,0px))}}
+/* icon centering everywhere */
+button svg,.avatar svg,.iconbtn svg,.toolbtn svg{display:block;flex:none;margin:0}
+.iconbtn,.toolbtn,.addmini{display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0}
+#themeIcon,#miniThemeIcon{display:flex;align-items:center;justify-content:center;line-height:1}
+#themeIcon svg{width:24px;height:24px;display:block}
+#miniThemeIcon svg{width:19px;height:19px;display:block}
+.avatar{display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.avatar svg{margin:auto}
+.avatar.sm{width:40px;height:40px;border-radius:14px}
+.avatar.sm svg{width:20px;height:20px}
+.alerthead{display:flex;align-items:center;gap:10px}
+.bottomnav button{align-items:center;justify-content:center;line-height:1}
+.bottomnav button svg{margin:0 auto}
+.cardtools2 button,.hc-refresh,.refreshbig,.bigbtn,#addMore,button.mini,.checkbtn,.menuitems button,.updatebanner .upd,.exactbanner button{display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
+.cardtools2 svg,.hc-refresh svg,.refreshbig svg,.bigbtn svg,#addMore svg{align-self:center}
+.draghandle{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.chartrow small{display:flex;align-items:center;justify-content:center;line-height:1}
 </style>
 </head>
 <body>
+<div class="topfade" id="topFade" aria-hidden="true"></div>
+<div class="topclockbar" id="topClockBar" aria-hidden="true"><button type="button" class="tc-btn tc-logo" id="miniLogoBtn" title="OFFSOO — بالای صفحه" aria-label="OFFSOO، رفتن به بالای صفحه"><img src="icon.png" alt="" aria-hidden="true"></button><button type="button" class="tc-btn" id="miniThemeBtn" title="تم روشن/تیره" aria-label="تم روشن/تیره"><span id="miniThemeIcon" aria-hidden="true"></span></button><span class="tc-center"><span class="tc-date" id="topDateFa"></span><span class="tc-dot"></span><span class="tc-time" id="topClockFa"></span></span><button type="button" class="tc-btn" id="miniNotifyBtn" aria-pressed="false" title="اعلان‌ها" aria-label="اعلان‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button><button type="button" class="tc-btn" id="miniRefreshBtn" title="به‌روزرسانی برنامه خاموشی" aria-label="به‌روزرسانی برنامه خاموشی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
 <main class="wrap">
   <div class="topbar">
     <div class="brand">
@@ -387,7 +542,19 @@ button.mini{min-height:48px;padding:8px 18px;border-radius:999px;font-size:14px}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
     </button>
   </div>
-  <p class="today"><b id="todayFa">…</b><span id="clockFa"></span></p>
+  <section class="homecard" id="homeCard" aria-label="ساعت، تاریخ و به‌روزرسانی برنامه خاموشی">
+    <div class="hc-top">
+      <div>
+        <div class="hc-date" id="todayFa">…</div>
+        <div class="hc-tomorrow" id="tomorrowFa"></div>
+      </div>
+      <div class="hc-clock"><span id="clockFa">--:--</span><small>به وقت تهران</small></div>
+    </div>
+    <div class="hc-row">
+      <button class="hc-refresh" id="homeRefreshBtn" type="button" title="به‌روزرسانی برنامه خاموشی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span id="homeRefreshLabel">به‌روزرسانی برنامه خاموشی</span></button>
+      <span class="hc-updated" id="lastUpdatedFa" aria-live="polite"></span>
+    </div>
+  </section>
 
   <div class="exactbanner" id="exactBanner" role="alert">
     <span class="grow">⚠️ هشدارهای دقیق فعال نیست؛ هشدارهای قبل از خاموشی ممکن است دیر برسند.</span>
@@ -414,14 +581,6 @@ button.mini{min-height:48px;padding:8px 18px;border-radius:999px;font-size:14px}
     <p class="small" id="settingsHint"></p>
     </div>
     <div class="sect"><label class="toggle"><span>اعلان پیش‌بینی (احتمالی)<br><span class="small">پیش‌فرض خاموش است؛ پیش‌بینی جایگزین برنامه رسمی نیست.</span></span><input type="checkbox" id="predNotifyToggle"></label></div>
-    <div class="sect">
-    <h3>به‌روزرسانی برنامه</h3>
-    <p class="small">نسخه فعلی: <bdi id="currentVersion"></bdi></p>
-    <div class="checkrow">
-      <button class="checkbtn" id="checkUpdateBtn" type="button">بررسی به‌روزرسانی</button>
-      <span class="small" id="updateStatus" aria-live="polite"></span>
-    </div>
-    </div>
   </section>
 
   <section class="hero" id="hero">
@@ -480,7 +639,7 @@ button.mini{min-height:48px;padding:8px 18px;border-radius:999px;font-size:14px}
   </section>
   <section class="page" id="settingsPage" hidden aria-label="تنظیمات">
     <h2 class="pagetitle">تنظیمات</h2>
-    <div class="panel" id="settingsPagePanel"></div><div class="panel"><h3>درباره OFFSOO</h3><p>پیش از تاریکی، باخبر شو. برنامه اطلاع‌رسانی و پیش‌بینی احتمالی خاموشی برق مازندران.</p><p class="small">منبع رسمی: <a href="https://khamooshi.maztozi.ir/">سامانه شرکت توزیع برق مازندران</a></p><p class="small">ساعت پایان تقریبی است و پیش‌بینی جایگزین برنامه رسمی نیست.</p></div><div class="panel"><h3>حساب کاربری</h3><p>اتصال به حساب گوگل</p><span class="small">به‌زودی · هنوز فعال نیست</span></div>
+    <div class="panel" id="settingsPagePanel"></div><div class="panel"><h3>درباره OFFSOO</h3><p>پیش از تاریکی، باخبر شو. برنامه اطلاع‌رسانی و پیش‌بینی احتمالی خاموشی برق مازندران.</p><p class="small">منبع رسمی: <a href="https://khamooshi.maztozi.ir/">سامانه شرکت توزیع برق مازندران</a></p><p class="small">ساعت پایان تقریبی است و پیش‌بینی جایگزین برنامه رسمی نیست.</p><p class="small">نسخه فعلی: <bdi id="currentVersion"></bdi></p><div class="checkrow"><button class="checkbtn" id="checkUpdateBtn" type="button">بررسی به‌روزرسانی</button><span class="small update-status" id="updateStatus" aria-live="polite"></span></div><div class="aboutupdate" id="aboutUpdate" hidden role="status"><div class="aboutupdate-text" id="aboutUpdateText"></div><span class="updateprog" id="aboutUpdateProg"><div id="aboutUpdateProgFill"></div></span><button class="aboutupdate-btn" id="aboutUpdateBtn" type="button">به‌روزرسانی</button></div></div><div class="panel"><h3>حساب کاربری</h3><p>اتصال به حساب گوگل</p><span class="small">به‌زودی · هنوز فعال نیست</span></div>
   </section>
   <section class="note" id="homeNote">
     <p>آخرین برنامه گرفته‌شده روی گوشی ذخیره می‌شود و آفلاین هم دیده می‌شود. برای تازه‌کردن، دکمه «به‌روزرسانی با میانبر» را بزن؛ میان‌بُر OFFSOO داده را از سامانه می‌گیرد و به همین صفحه برمی‌گرداند. در آیفون اعلان پس‌زمینه ممکن نیست.</p>
@@ -489,11 +648,12 @@ button.mini{min-height:48px;padding:8px 18px;border-radius:999px;font-size:14px}
 </main>
 
 
+<div class="bottomfade" aria-hidden="true"></div>
 <nav class="bottomnav" aria-label="ناوبری اصلی">
-  <button type="button" data-page="home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg>خانه</button>
-  <button type="button" data-page="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>تقویم/تاریخچه</button>
-  <button type="button" data-page="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>اعلان‌ها</button>
-  <button type="button" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>تنظیمات</button>
+  <button type="button" data-page="home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span class="navlabel">خانه</span></button>
+  <button type="button" data-page="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span class="navlabel">تقویم/تاریخچه</span></button>
+  <button type="button" data-page="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="navlabel">اعلان‌ها</span></button>
+  <button type="button" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span class="navlabel">تنظیمات</span></button>
 </nav>
 <dialog id="feedbackDialog" aria-labelledby="fbTitle"><div class="sheet">
   <div class="sheethead"><h2 id="fbTitle">آیا خاموشی طبق برنامه بود؟</h2>
@@ -578,7 +738,7 @@ button.mini{min-height:48px;padding:8px 18px;border-radius:999px;font-size:14px}
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.6.0';
+var CURRENT_VERSION = '1.7.5';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
@@ -1406,11 +1566,10 @@ function refreshAll(opts) {
   opts.forceDirect = true;
   if (refreshing || !locations.length) return Promise.resolve([]);
   refreshing = true;
-  var btn = document.getElementById('refreshBtn');
-  btn.disabled = true;
+  setRefreshBusy(true);
   return Promise.all(locations.map(function (l) { return refreshOne(l.id, opts); }))
     .then(function (results) {
-      refreshing = false; btn.disabled = false;
+      refreshing = false; setRefreshBusy(false); syncLastUpdated();
       if (opts.notify) notifySummary(results);
       if (results.some(function (r) { return r && r.error; }))
         toast('برنامه گرفته نشد. برای گرفتن برنامه، دکمه‌ی به‌روزرسانی با میانبر را بزن.');
@@ -1650,20 +1809,53 @@ document.querySelectorAll('[data-close]').forEach(function (b) {
   b.addEventListener('click', function () { b.closest('dialog').close(); });
 });
 document.getElementById('heroAdd').addEventListener('click', function () { editingId = null; picked = null; openMap(null); });
-document.getElementById('refreshBtn').addEventListener('click', function () {
+function setRefreshBusy(busy) {
+  ['refreshBtn', 'homeRefreshBtn', 'miniRefreshBtn'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b) b.disabled = busy;
+  });
+  var lbl = document.getElementById('homeRefreshLabel');
+  if (lbl) lbl.textContent = busy ? 'در حال به‌روزرسانی…' : 'به‌روزرسانی برنامه خاموشی';
+  if (busy) {
+    var lu = document.getElementById('lastUpdatedFa');
+    if (lu) lu.textContent = 'در حال گرفتن برنامه خاموشی…';
+  }
+}
+function syncLastUpdated() {
+  var el = document.getElementById('lastUpdatedFa');
+  if (!el || refreshing) return;
+  var latest = 0;
+  locations.forEach(function (l) {
+    var st = state[l.id], entry = outageCache[l.id];
+    if (st && st.fetchedAt) latest = Math.max(latest, st.fetchedAt);
+    if (entry && entry.fetchedAt) latest = Math.max(latest, entry.fetchedAt);
+  });
+  el.textContent = latest
+    ? 'آخرین به‌روزرسانی: ' + fetchedLabel(latest) + ' به وقت تهران'
+    : 'هنوز به‌روزرسانی نشده';
+}
+function onRefreshClick() {
   checkForUpdate(false);
   if (!locations.length) { toast('اول یک موقعیت انتخاب کن.'); return; }
   refreshAll({ notify: false });
-});
+}
+document.getElementById('refreshBtn').addEventListener('click', onRefreshClick);
+document.getElementById('homeRefreshBtn').addEventListener('click', onRefreshClick);
 
 /* ---------- header clock / notifications / PWA ---------- */
 function tickClock() {
   var tt = todayTomorrow(), t = tehranNow();
   document.getElementById('todayFa').textContent =
     'امروز ' + faDateLabel(tt.today.jalali, tt.today.greg.dow);
+  document.getElementById('tomorrowFa').textContent =
+    'فردا ' + faDateLabel(tt.tomorrow.jalali, tt.tomorrow.greg.dow);
   document.getElementById('clockFa').textContent =
-    'ساعت ' + faNum(String(t.hh).padStart(2, '0') + ':' + String(t.mm).padStart(2, '0')) +
-    ' به وقت تهران';
+    faNum(String(t.hh).padStart(2, '0') + ':' + String(t.mm).padStart(2, '0') +
+          ':' + String(t.ss).padStart(2, '0'));
+  document.getElementById('topDateFa').textContent = faDateLabel(tt.today.jalali, tt.today.greg.dow);
+  document.getElementById('topClockFa').textContent =
+    faNum(String(t.hh).padStart(2, '0') + ':' + String(t.mm).padStart(2, '0'));
+  syncLastUpdated();
 }
 var notifyBtn = document.getElementById('notifyBtn');
 function syncNotifyBtn() {
@@ -1672,6 +1864,8 @@ function syncNotifyBtn() {
     : ('Notification' in window) && Notification.permission === 'granted';
   notifyBtn.setAttribute('aria-pressed', granted ? 'true' : 'false');
   notifyBtn.title = granted ? 'اعلان روشن است' : 'اجازه اعلان';
+  var mini = document.getElementById('miniNotifyBtn');
+  if (mini) mini.setAttribute('aria-pressed', granted ? 'true' : 'false');
 }
 notifyBtn.addEventListener('click', function () {
   if (isNative()) {
@@ -1722,7 +1916,7 @@ function syncSettingsUi() {
   [21, 22, 23].forEach(function (h) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'hourchip';
-    b.textContent = 'ساعت ' + faNum(h) + ':۰۰';
+    b.innerHTML = '<span>ساعت ' + faNum(h) + ':۰۰</span><span class="switchtrack" aria-hidden="true"></span>';
     b.setAttribute('aria-pressed', settings.hours.indexOf(h) >= 0 ? 'true' : 'false');
     b.addEventListener('click', function () {
       var i = settings.hours.indexOf(h);
@@ -1780,6 +1974,13 @@ function applyTheme() {
   var btn = document.getElementById('themeBtn');
   btn.title = label; btn.setAttribute('aria-label', label);
   document.getElementById('themeIcon').innerHTML = THEME_ICONS[settings.theme] || THEME_ICONS.system;
+  var miniTheme = document.getElementById('miniThemeIcon');
+  if (miniTheme) miniTheme.innerHTML = THEME_ICONS[settings.theme] || THEME_ICONS.system;
+  var miniThemeBtn = document.getElementById('miniThemeBtn');
+  if (miniThemeBtn) { miniThemeBtn.title = label; miniThemeBtn.setAttribute('aria-label', label); }
+  if (window.BarqNative && window.BarqNative.setStatusBar) {
+    try { window.BarqNative.setStatusBar(dark); } catch (e) {}
+  }
   syncThemeChips();
 }
 function syncThemeChips() {
@@ -2117,18 +2318,67 @@ function showUpdateBanner(force) {
   banner.classList.add('show');
   return true;
 }
-function setUpdateStatus(text) {
+var updateStatusTimer = null;
+var updateDownloading = false;
+function setUpdateStatus(text, kind, temporary) {
   var el = document.getElementById('updateStatus');
-  if (el) el.textContent = text || '';
+  if (!el) return;
+  if (updateStatusTimer) { clearTimeout(updateStatusTimer); updateStatusTimer = null; }
+  el.className = 'small update-status' + (kind ? ' is-' + kind : '');
+  el.textContent = text || '';
+  if (temporary && text) {
+    updateStatusTimer = setTimeout(function () {
+      el.classList.add('is-fading');
+      updateStatusTimer = setTimeout(function () {
+        el.textContent = '';
+        el.className = 'small update-status';
+        updateStatusTimer = null;
+      }, 500);
+    }, 4000);
+  }
+}
+function hideAboutUpdate() {
+  var box = document.getElementById('aboutUpdate');
+  if (box) box.hidden = true;
+}
+function showAboutUpdate(text, opts) {
+  opts = opts || {};
+  var box = document.getElementById('aboutUpdate');
+  var btn = document.getElementById('aboutUpdateBtn');
+  if (!box || !btn) return;
+  box.hidden = false;
+  box.classList.toggle('is-error', !!opts.error);
+  document.getElementById('aboutUpdateText').textContent = text || '';
+  btn.textContent = opts.buttonText || 'به‌روزرسانی';
+  btn.disabled = !!opts.buttonDisabled;
+  btn.hidden = !!opts.hideButton;
+}
+function syncAboutUpdate() {
+  if (updateDownloading) return;
+  if (!latestRelease || !versionNewer(latestRelease.version, CURRENT_VERSION)) {
+    hideAboutUpdate();
+    return;
+  }
+  if (!pickUpdateAsset() && /Android/i.test(navigator.userAgent || '')) {
+    showAboutUpdate('نسخه جدید ' + faNum(latestRelease.version) +
+      ' منتشر شده ولی فایلش هنوز آماده نیست؛ چند دقیقه دیگر دوباره بررسی کن.',
+      { buttonText: 'در حال آماده‌سازی…', buttonDisabled: true });
+  } else {
+    showAboutUpdate('نسخه جدید ' + faNum(latestRelease.version) + ' منتشر شده است.');
+  }
 }
 function checkForUpdate(manual) {
   if (updateChecking) return Promise.resolve(null);
   updateChecking = true;
   var btn = document.getElementById('checkUpdateBtn');
-  if (manual) { btn.disabled = true; setUpdateStatus('در حال بررسی…'); }
+  if (manual) { btn.disabled = true; hideAboutUpdate(); setUpdateStatus('در حال بررسی…'); }
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
   var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
-  return fetch(UPDATE_API, {
+  /* no-store + cache-buster: GitHub sends Cache-Control max-age=60 and the
+     WebView HTTP cache otherwise replays the previous release, making a
+     manual check right after a release wrongly say «به‌روز است». */
+  return fetch(UPDATE_API + '?t=' + Date.now(), {
+    cache: 'no-store',
     headers: { 'Accept': 'application/vnd.github+json' },
     signal: ctrl ? ctrl.signal : undefined
   }).then(function (res) {
@@ -2147,13 +2397,27 @@ function checkForUpdate(manual) {
     };
     var newer = versionNewer(version, CURRENT_VERSION);
     showUpdateBanner(!!manual);
-    if (manual) setUpdateStatus(newer
-      ? 'نسخه جدید ' + faNum(version) + ' منتشر شده است.'
-      : 'برنامه به‌روز است.');
+    syncAboutUpdate();
+    if (manual) {
+      if (newer) {
+        setUpdateStatus('');
+      } else {
+        setUpdateStatus('آخرین نسخه نصب است. (نسخه ' + faNum(version) + ')', 'blue', true);
+      }
+    }
     return latestRelease;
-  }).catch(function () {
+  }).catch(function (err) {
     if (timer) clearTimeout(timer);
-    if (manual) setUpdateStatus('بررسی ممکن نشد.');
+    /* Never claim «به‌روز است» on failure: say it failed, why, and to retry. */
+    if (manual) {
+      var why = (err && err.name === 'AbortError') ? 'پاسخی نیامد (قطع وقت)'
+        : (err && /http 403|http 429/.test(err.message || ''))
+          ? 'محدودیت موقت گیت‌هاب'
+        : (err && /^http /.test(err.message || '')) ? 'خطای سرور (' + faNum(err.message.slice(5)) + ')'
+        : 'اتصال برقرار نشد';
+      hideAboutUpdate();
+      setUpdateStatus('بررسی ممکن نشد: ' + why + '. دوباره تلاش کن.', 'error');
+    }
     return null; /* silent otherwise: never a scary error */
   }).then(function (r) {
     updateChecking = false;
@@ -2177,22 +2441,28 @@ function pickUpdateAsset() {
   return null;
 }
 window.__barqUpdateProgress = function (pct) {
-  var bar = document.getElementById('updateProg');
-  bar.classList.add('show');
-  document.getElementById('updateProgFill').style.width =
-    Math.max(0, Math.min(100, pct)) + '%';
-  document.getElementById('updateText').textContent =
-    'در حال دانلود نسخه جدید… ' + faNum(Math.round(pct)) + '٪';
+  var w = Math.max(0, Math.min(100, pct)) + '%';
+  var label = 'در حال دانلود نسخه جدید… ' + faNum(Math.round(pct)) + '٪';
+  document.getElementById('updateProg').classList.add('show');
+  document.getElementById('updateProgFill').style.width = w;
+  document.getElementById('updateText').textContent = label;
+  showAboutUpdate(label, { buttonDisabled: true });
+  document.getElementById('aboutUpdateProg').classList.add('show');
+  document.getElementById('aboutUpdateProgFill').style.width = w;
 };
 window.__barqUpdateDone = function (ok, msg) {
-  var btn = document.getElementById('updateBtn');
-  btn.disabled = false;
+  updateDownloading = false;
+  document.getElementById('updateBtn').disabled = false;
   document.getElementById('updateProg').classList.remove('show');
+  document.getElementById('aboutUpdateProg').classList.remove('show');
   if (ok) {
     document.getElementById('updateText').textContent =
       'دانلود تمام شد؛ نصب را تأیید کن.';
+    showAboutUpdate('دانلود تمام شد؛ نصب را تأیید کن.', { buttonText: 'نصب' });
   } else {
     showUpdateBanner(true);
+    showAboutUpdate(msg || 'دانلود به‌روزرسانی ممکن نشد؛ دوباره تلاش کن.',
+      { error: true, buttonText: 'تلاش دوباره' });
     toast(msg || 'دانلود به‌روزرسانی ممکن نشد؛ از صفحه ریلیز دانلود کن.');
   }
 };
@@ -2201,10 +2471,15 @@ function startUpdate() {
   var asset = pickUpdateAsset();
   var btn = document.getElementById('updateBtn');
   if (window.BarqNative && window.BarqNative.downloadUpdate && asset) {
+    updateDownloading = true;
     btn.disabled = true;
+    setUpdateStatus('');
     document.getElementById('updateText').textContent = 'در حال دانلود نسخه جدید…';
     document.getElementById('updateProg').classList.add('show');
     document.getElementById('updateProgFill').style.width = '0%';
+    showAboutUpdate('در حال دانلود نسخه جدید…', { buttonDisabled: true });
+    document.getElementById('aboutUpdateProg').classList.add('show');
+    document.getElementById('aboutUpdateProgFill').style.width = '0%';
     var r;
     try { r = window.BarqNative.downloadUpdate(asset.url, asset.name); }
     catch (e) { r = null; window.__barqUpdateDone(false); }
@@ -2218,6 +2493,7 @@ function startUpdate() {
   window.open(latestRelease.page || RELEASE_PAGE, '_blank', 'noopener');
 }
 document.getElementById('updateBtn').addEventListener('click', startUpdate);
+document.getElementById('aboutUpdateBtn').addEventListener('click', startUpdate);
 document.getElementById('updateDismiss').addEventListener('click', function () {
   if (latestRelease) {
     try { localStorage.setItem('offsoo.updateDismissed', latestRelease.version); }
@@ -2526,10 +2802,18 @@ function showPage(p) {
     var el = document.getElementById(x + 'Page');
     if (el) el.hidden = x !== p;
   });
-  ['hero','cards','dashHead','homeNote'].forEach(function (id) {
+  ['hero','cards','dashHead','homeNote','homeCard'].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.style.display = p === 'home' ? '' : 'none';
   });
+  /* iOS bridge setup/bar belong to the home page only */
+  var _setup = document.getElementById('setupBox');
+  var _bridgeBar = document.getElementById('bridgeBar');
+  if (_bridgeBar) _bridgeBar.style.display = p === 'home' ? '' : 'none';
+  if (_setup) {
+    if (p === 'home') { if (typeof syncBridgeUi === 'function') syncBridgeUi(); }
+    else _setup.style.display = 'none';
+  }
   if (p === 'home' && locations.length) heroEl.style.display = 'none';
   document.querySelectorAll('.bottomnav [data-page]').forEach(function (b) {
     var on = b.getAttribute('data-page') === p;
@@ -2540,6 +2824,7 @@ function showPage(p) {
   if (p === 'alerts') renderAlertsPage();
   if (p === 'settings') { document.getElementById('settingsBox').classList.add('open'); syncSettingsUi(); }
   window.scrollTo(0, 0);
+  if (typeof syncTopClockBar === 'function') syncTopClockBar();
 }
 function locById(id) { return locations.find(function (l) { return l.id === id; }); }
 function openHistoryFor(id) {
@@ -2834,10 +3119,38 @@ function initCardMenu() {
   });
 }
 
+/* Custom centered date/time bar: appears once the home clock card
+   has scrolled out of view, hides again back at the top. */
+function syncTopClockBar() {
+  var bar = document.getElementById('topClockBar');
+  var card = document.getElementById('homeCard');
+  if (!bar || !card) return;
+  var past = currentPage === 'home' && card.style.display !== 'none' &&
+    card.getBoundingClientRect().bottom < 8;
+  bar.classList.toggle('show', past);
+  var fade = document.getElementById('topFade');
+  if (fade) fade.classList.toggle('show', past);
+  bar.setAttribute('aria-hidden', past ? 'false' : 'true');
+}
+document.getElementById('miniThemeBtn').addEventListener('click', function () {
+  document.getElementById('themeBtn').click();
+});
+document.getElementById('miniNotifyBtn').addEventListener('click', function () {
+  var granted = isNative()
+    ? !!(window.BarqNative.notificationGranted && window.BarqNative.notificationGranted())
+    : ('Notification' in window) && Notification.permission === 'granted';
+  if (granted) showPage('alerts'); else notifyBtn.click();
+});
+document.getElementById('miniRefreshBtn').addEventListener('click', onRefreshClick);
+document.getElementById('miniLogoBtn').addEventListener('click', function () { showPage('home'); });
+window.addEventListener('scroll', syncTopClockBar, { passive: true });
+window.addEventListener('resize', syncTopClockBar);
+
 /* ---------- init ---------- */
 applyTheme();
 tickClock();
-setInterval(function () { tickClock(); updateCounts(); checkPreAlerts(); }, 30000);
+setInterval(tickClock, 1000);
+setInterval(function () { updateCounts(); checkPreAlerts(); }, 30000);
 syncNotifyBtn();
 syncSettingsUi();
 loadCacheIntoState();
