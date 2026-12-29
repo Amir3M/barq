@@ -496,14 +496,6 @@ html[data-theme="dark"]{--fade:#101115}
     <p class="small" id="settingsHint"></p>
     </div>
     <div class="sect"><label class="toggle"><span>اعلان پیش‌بینی (احتمالی)<br><span class="small">پیش‌فرض خاموش است؛ پیش‌بینی جایگزین برنامه رسمی نیست.</span></span><input type="checkbox" id="predNotifyToggle"></label></div>
-    <div class="sect">
-    <h3>به‌روزرسانی برنامه</h3>
-    <p class="small">نسخه فعلی: <bdi id="currentVersion"></bdi></p>
-    <div class="checkrow">
-      <button class="checkbtn" id="checkUpdateBtn" type="button">بررسی به‌روزرسانی</button>
-      <span class="small" id="updateStatus" aria-live="polite"></span>
-    </div>
-    </div>
   </section>
 
   <section class="hero" id="hero">
@@ -544,7 +536,7 @@ html[data-theme="dark"]{--fade:#101115}
   </section>
   <section class="page" id="settingsPage" hidden aria-label="تنظیمات">
     <h2 class="pagetitle">تنظیمات</h2>
-    <div class="panel" id="settingsPagePanel"></div><div class="panel"><h3>درباره OFFSOO</h3><p>پیش از تاریکی، باخبر شو. برنامه اطلاع‌رسانی و پیش‌بینی احتمالی خاموشی برق مازندران.</p><p class="small">منبع رسمی: <a href="https://khamooshi.maztozi.ir/">سامانه شرکت توزیع برق مازندران</a></p><p class="small">ساعت پایان تقریبی است و پیش‌بینی جایگزین برنامه رسمی نیست.</p></div><div class="panel"><h3>حساب کاربری</h3><p>اتصال به حساب گوگل</p><span class="small">به‌زودی · هنوز فعال نیست</span></div>
+    <div class="panel" id="settingsPagePanel"></div><div class="panel"><h3>درباره OFFSOO</h3><p>پیش از تاریکی، باخبر شو. برنامه اطلاع‌رسانی و پیش‌بینی احتمالی خاموشی برق مازندران.</p><p class="small">منبع رسمی: <a href="https://khamooshi.maztozi.ir/">سامانه شرکت توزیع برق مازندران</a></p><p class="small">ساعت پایان تقریبی است و پیش‌بینی جایگزین برنامه رسمی نیست.</p><p class="small">نسخه فعلی: <bdi id="currentVersion"></bdi></p><div class="checkrow"><button class="checkbtn" id="checkUpdateBtn" type="button">بررسی به‌روزرسانی</button><span class="small" id="updateStatus" aria-live="polite"></span></div></div><div class="panel"><h3>حساب کاربری</h3><p>اتصال به حساب گوگل</p><span class="small">به‌زودی · هنوز فعال نیست</span></div>
   </section>
   <section class="note" id="homeNote">
     <p>هر بار برنامه را باز کنی، برنامه خاموشی همه موقعیت‌ها تازه می‌شود. در نسخه اندروید بررسی شبانه و هشدارهای قبل از خاموشی حتی با برنامه بسته هم انجام می‌شود؛ صبح‌ها هم برنامه همان روز دوباره گرفته می‌شود.</p>
@@ -643,7 +635,7 @@ html[data-theme="dark"]{--fade:#101115}
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.6.7';
+var CURRENT_VERSION = '1.6.8';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
