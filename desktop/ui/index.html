@@ -277,6 +277,8 @@ select,input[type=time]{background:var(--surface2);color:var(--ink);border:1px s
 .toggle input{width:20px;height:20px;accent-color:var(--yellow)}
 .toast{bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media(max-width:360px){.card{padding-inline:8px}.outage .start,.outage .end{font-size:15px}.cardtools2 button{font-size:10px;padding-inline:2px}}
+/* Compact dashboard */
+.wrap{padding:10px 12px 80px;max-width:560px}.topbar{gap:6px}.brand h1{font-size:19px}.brand small{font-size:10px;white-space:nowrap}#themeBtn,#settingsBtn{display:none}.topbar .iconbtn,.topbar .addmini{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:12px}.today{font-size:11px;margin:5px 0}.dashhead{margin:8px 0 4px}.dashhead .small{font-size:10px}.cards{gap:8px;margin-top:0}.card{padding:7px 10px;margin:0;border-radius:16px;line-height:1.35}.card::before{display:none}.cardhead{gap:7px}.cardhead>div:nth-child(2){min-width:0;flex:1}.cardhead h2{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cardhead .feeder{display:none}.avatar{width:32px;height:32px;background:var(--surface2);color:var(--ink)!important}.cardtools{gap:2px}.cardtools .toolbtn{width:40px;height:40px;border:0;background:transparent}.cardtools .sr{display:none}.draghandle svg{width:20px;height:20px}.count{margin:0 0 3px}.countbar{display:none}.count-label{font-size:11px;margin:0;gap:5px;flex-wrap:wrap}.count-label .when{font-size:10px}.c-red .count-label>span:first-child{color:var(--err)}.c-green .count-label>span:first-child{color:var(--ok)}.compact-days{display:grid;gap:3px;margin:4px 0}.compact-day{display:flex;align-items:baseline;gap:8px;justify-content:space-between;font-size:11px}.compact-day>span{color:var(--muted);flex:none}.compact-day b{font-size:14px;text-align:left;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.compact-day b.empty{font-size:11px;font-weight:500;color:var(--muted)}.predline{margin:3px 0 0;padding:3px 0 0;font-size:10px;border-top:1px solid var(--line)}.cardtools2{margin:0;border:0;gap:2px}.cardtools2 button{min-height:40px;font-size:11px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 2px}.cardtools2 svg{width:15px;height:15px;flex:none}.card .state{margin:3px 0;padding:4px 6px;font-size:11px}.card .state p{margin:0 0 3px}.card .changed{margin:0;font-size:10px}#addMore{display:none}.bottomnav button.active{box-shadow:none;background:var(--surface2)}.bottomnav button.active svg{color:#a38200}html[data-theme="dark"] .bottomnav button.active svg{color:var(--yellow)}#cardMenuDialog .sheet,#feedbackDialog .sheet{overflow:auto;padding:12px}#menuOutages .outage{padding:8px 0}#homeNote{font-size:11px;margin-top:10px}@media(max-width:360px){.brand small{display:none}.card{padding:6px 8px}.cardtools .toolbtn{width:36px}.compact-day b{font-size:13px}}
 </style>
 </head>
 <body>
@@ -405,12 +407,12 @@ select,input[type=time]{background:var(--surface2);color:var(--ink);border:1px s
     <p class="small">پایان بعد از نیمه‌شب هم قابل ثبت است (مثلاً شروع ۲۳:۰۰ و پایان ۰۱:۰۰).</p></div>
   <p class="small">عدم پاسخ به معنی عدم خاموشی نیست.</p>
   <div style="display:flex;gap:8px"><button class="ghostbtn" id="fbLater" style="flex:1">بعداً</button>
-  <button class="bigbtn" id="fbSave" style="flex:2">ثبت نتیجه</button></div>
+  <button class="bigbtn" id="fbSave" style="flex:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>ثبت نتیجه</button></div>
 </div></dialog>
 <dialog id="cardMenuDialog" aria-labelledby="menuTitle"><div class="sheet">
   <div class="sheethead"><h2 id="menuTitle">موقعیت</h2>
   <button class="iconbtn" data-close aria-label="بستن">✕</button></div>
-  <p class="small" id="menuDetail"></p>
+  <p class="small" id="menuDetail"></p><div id="menuOutages"></div>
   <div class="menuitems">
     <button type="button" id="menuEdit">ویرایش موقعیت</button>
     <button type="button" id="menuUp">↑ جابه‌جایی به بالا</button>
@@ -471,7 +473,7 @@ select,input[type=time]{background:var(--surface2);color:var(--ink);border:1px s
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.5.0';
+var CURRENT_VERSION = '1.5.1';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
@@ -909,12 +911,12 @@ function countHtml(loc) {
     });
     if (ongoing.length) {
       cls = 'c-red';
-      label = 'در حال خاموشی';
+      label = 'در بازه خاموشی';
       /* Overlapping outages: stay "in outage" until the latest end. */
       var latest = ongoing[ongoing.length - 1];
       var end = endApprox(latest.time);
-      when = end ? 'تا حدود ساعت ' + faNum(end) + ' (تقریبی)' : '';
-      if (next) when += ' · خاموشی بعدی ساعت ' + faNum(next.time);
+      when = end ? 'تا ' + faNum(end) + ' (تقریبی)' : '';
+      if (next) when += ' · بعدی ' + faNum(next.time);
     } else if (next) {
       var remainMs = next.start - now;
       var mins = Math.round(remainMs / 60000);
@@ -927,7 +929,7 @@ function countHtml(loc) {
         (next.date === st.result.tomorrow ? ' فردا' : ' امروز');
     } else {
       cls = 'c-green';
-      label = 'خاموشی ثبت‌شده‌ای در پیش نیست';
+      label = 'خاموشی در پیش ثبت نشده';
       when = 'امروز و فردا';
     }
   }
@@ -943,7 +945,7 @@ function updateCounts() {
     if (loc) el.outerHTML = countHtml(loc);
   });
 }
-function cardBody(loc) {
+function detailedCardBody(loc) {
   var st = state[loc.id];
   if (!st || st.status === 'loading')
     return countHtml(loc) + '<div class="state loading">در حال گرفتن برنامه خاموشی از سامانه…</div>';
@@ -976,6 +978,19 @@ function cardBody(loc) {
   if (st.fetchedAt) h += '<div class="updated">آخرین به‌روزرسانی: ' +
     esc(fetchedLabel(st.fetchedAt)) + ' به وقت تهران</div>';
   return h;
+}
+function cardBody(loc) {
+  var st=state[loc.id];
+  if(!st || st.status==='loading' || st.status==='error') return detailedCardBody(loc);
+  var r=st.result;
+  function day(label,date){
+    var list=r.list.filter(function(o){return o.date===date;});
+    var ranges=list.map(function(o){var end=endApprox(o.time);return faNum(o.time||'—')+(end?' – '+faNum(end):'');});
+    return '<div class="compact-day"><span>'+label+'</span><b class="'+(ranges.length?'':'empty')+'">'+(ranges.length?'<bdi dir="ltr">'+esc(ranges.join(' / '))+'</bdi>':'ثبت نشده')+'</b></div>';
+  }
+  return countHtml(loc)+'<div class="compact-days" title="پایان بازه‌ها تقریبی است">'+day('امروز · رسمی ≈',r.today)+day('فردا · رسمی ≈',r.tomorrow)+'</div>'+
+    (st.changed?'<span class="changed">برنامه تغییر کرده</span>':'')+
+    (st.fetchErr?'<div class="state err">داده ذخیره‌شده · به‌روزرسانی ناموفق <button class="retry" data-retry="'+loc.id+'">تلاش دوباره</button></div>':'');
 }
 function avatarInk(color) {
   var m = /^#([0-9a-f]{6})$/i.exec(color || '');
@@ -1023,7 +1038,7 @@ function moveLocation(id, dir) {
 function bindDragHandles() {
   cardsEl.querySelectorAll('[data-drag]').forEach(function (btn) {
     var id = btn.getAttribute('data-drag');
-    btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
+    btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation();  });
     btn.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowUp') { e.preventDefault(); moveLocation(id, -1); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); moveLocation(id, 1); }
@@ -1138,9 +1153,9 @@ function render() {
       '</div></div>' + cardBody(loc) + predictionLineHtml(loc) +
       '<div class="cardtools2">' +
       '<button type="button" data-fb="' + loc.id + '">ثبت نتیجه</button>' +
-      '<button type="button" data-hist="' + loc.id + '">تاریخچه</button>' +
-      '<button type="button" data-alerts="' + loc.id + '">اعلان</button></div>' +
-      notifyRowHtml(loc) + '</article>';
+      '<button type="button" data-hist="' + loc.id + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2 5M4 5v7h7m1-5v5l3 2"/></svg>تاریخچه</button>' +
+      '<button type="button" data-alerts="' + loc.id + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 3 7 3 7H3s3-2 3-7m7 11h-2"/></svg>اعلان</button></div>' +
+      '</article>';
   }).join('');
   if (locations.length)
     h += '<button class="bigbtn addbtn" id="addMore">' +
@@ -1498,9 +1513,7 @@ function tickClock() {
     'امروز ' + faDateLabel(tt.today.jalali, tt.today.greg.dow);
   document.getElementById('clockFa').textContent =
     'ساعت ' + faNum(String(t.hh).padStart(2, '0') + ':' + String(t.mm).padStart(2, '0')) +
-    ' به وقت تهران — بررسی شبانه ساعت ' +
-    settings.hours.slice().sort(function (a, b) { return a - b; })
-      .map(function (h) { return faNum(h); }).join('، ');
+    ' به وقت تهران';
 }
 var notifyBtn = document.getElementById('notifyBtn');
 function syncNotifyBtn() {
@@ -2369,6 +2382,8 @@ function openCardMenu(id) {
   document.getElementById('menuDetail').textContent =
     (loc.pgds ? 'فیدر: ' + loc.pgds + ' · ' : '') +
     (st && st.fetchedAt ? 'آخرین به‌روزرسانی: ' + fetchedLabel(st.fetchedAt) : 'هنوز به‌روزرسانی نشده');
+  document.getElementById('menuOutages').innerHTML = detailedCardBody(loc);
+  document.getElementById('menuOutages').querySelectorAll('[data-retry]').forEach(function(b){b.onclick=function(){document.getElementById('cardMenuDialog').close();refreshOne(id);};});
   var del = document.getElementById('menuDelete');
   del.textContent = 'حذف موقعیت'; delete del.dataset.armed;
   document.getElementById('cardMenuDialog').showModal();
