@@ -355,6 +355,22 @@ button.mini{min-height:48px;padding:8px 18px;border-radius:999px;font-size:14px}
 .note{font-size:13.5px;margin-top:20px}
 .toast{bottom:calc(104px + env(safe-area-inset-bottom));border-radius:20px}
 @media(max-width:360px){.card{padding:18px}.compact-day b{font-size:22px}.bottomnav button{font-size:11.5px;padding:6px 4px}}
+
+/* ===== v1.6.1 fixes: bottom nav, header bell, per-card alert toggles ===== */
+.bottomnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;overflow:hidden}
+.bottomnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:58px;min-height:58px;max-height:58px;border-radius:999px;overflow:hidden;white-space:nowrap}
+.bottomnav button.active{border-radius:999px}
+.bottomnav button svg{flex:none}
+.topbar #notifyBtn{color:var(--ink);background:var(--surface);border:1px solid var(--line)}
+.topbar #notifyBtn[aria-pressed="true"]{color:#141414;background:#FFD600;border-color:#FFD600}
+.topbar #notifyBtn svg{stroke:currentColor;opacity:1}
+.card .notifyrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex-wrap:nowrap}
+.card .notifyrow .nchip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-width:0;min-height:52px;padding:7px 4px;border-radius:18px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);font-size:11.5px;font-weight:600;line-height:1.3;text-align:center}
+.card .notifyrow .nchip .switchtrack{display:block;width:34px;height:20px;border-radius:999px;background:transparent;border:1.5px solid var(--muted);position:relative;flex:none}
+.card .notifyrow .nchip .switchtrack:after{content:"";position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:var(--muted)}
+.card .notifyrow .nchip[aria-pressed="true"]{background:var(--surface2);border-color:#FFD600;color:var(--ink)}
+.card .notifyrow .nchip[aria-pressed="true"] .switchtrack{background:#FFD600;border-color:#FFD600}
+.card .notifyrow .nchip[aria-pressed="true"] .switchtrack:after{right:16px;background:#141414}
 </style>
 </head>
 <body>
@@ -547,7 +563,7 @@ button.mini{min-height:48px;padding:8px 18px;border-radius:999px;font-size:14px}
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.6.0';
+var CURRENT_VERSION = '1.6.1';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
