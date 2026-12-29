@@ -3,6 +3,8 @@ package ir.barq.app;
 import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.database.Cursor;
+import android.database.MatrixCursor;
+import android.provider.OpenableColumns;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 
@@ -51,7 +53,15 @@ public class UpdateFileProvider extends ContentProvider {
     @Override
     public Cursor query(Uri uri, String[] projection, String selection,
                         String[] selectionArgs, String sortOrder) {
-        return null;
+        /* PackageInstaller asks for name/size; a null cursor can make it
+           abort silently, so answer properly. */
+        MatrixCursor cursor = new MatrixCursor(new String[]{
+                OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE});
+        try {
+            File file = fileFor(uri);
+            cursor.addRow(new Object[]{file.getName(), file.length()});
+        } catch (Exception ignored) {}
+        return cursor;
     }
 
     @Override

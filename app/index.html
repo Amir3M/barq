@@ -464,6 +464,16 @@ html,body{background:var(--bg)}
 .topclockbar .tc-btn img{width:44px;height:44px;display:block}
 .topclockbar .tc-logo{border:1px solid var(--line)}
 @media(max-width:380px){.topclockbar{gap:5px}.topclockbar .tc-center{padding:0 10px}}
+/* ===== v1.7.2: smaller scroll islands, clear of punch-hole camera ===== */
+.topclockbar{top:calc(30px + env(safe-area-inset-top,0px));gap:6px}
+.topclockbar .tc-center{height:37px;padding:0 12px;gap:6px}
+.topclockbar .tc-btn{width:37px;height:37px;min-width:37px;min-height:37px;flex:0 0 37px}
+.topclockbar .tc-btn svg{width:16px;height:16px}
+.topclockbar .tc-btn img{width:37px;height:37px}
+#miniThemeIcon svg{width:16px;height:16px}
+.topclockbar .tc-date{font-size:12px}
+.topclockbar .tc-time{font-size:14.5px}
+@media(max-width:380px){.topclockbar{top:calc(28px + env(safe-area-inset-top,0px));gap:4px}.topclockbar .tc-center{padding:0 9px}.topclockbar .tc-date{font-size:11px}.topclockbar .tc-time{font-size:13.5px}}
 /* icon centering everywhere */
 button svg,.avatar svg,.iconbtn svg,.toolbtn svg{display:block;flex:none;margin:0}
 .iconbtn,.toolbtn,.addmini{display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0}
@@ -679,7 +689,7 @@ button svg,.avatar svg,.iconbtn svg,.toolbtn svg{display:block;flex:none;margin:
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.7.1';
+var CURRENT_VERSION = '1.7.2';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';

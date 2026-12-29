@@ -151,6 +151,8 @@ public class MainActivity extends Activity {
         webView.loadUrl("file:///android_asset/index.html");
 
         Scheduler.scheduleAll(this);
+        // Continue an update that was waiting for install permission.
+        UpdateDownloader.onResume(this);
     }
 
     /** Status bar is fully hidden (immersive); swiping from the top edge

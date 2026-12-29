@@ -1,6 +1,7 @@
 package ir.barq.app;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -13,8 +14,12 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.io.FileInputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * In-app update: downloads the release APK (GitHub only) with progress
@@ -31,20 +36,32 @@ final class UpdateDownloader {
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private static final Handler UI = new Handler(Looper.getMainLooper());
 
+    /** URL waiting for the unknown-sources permission; resumed on return. */
+    private static volatile String pendingUrl;
+    private static volatile Js pendingJs;
+    private static final AtomicBoolean BUSY = new AtomicBoolean(false);
+
     static void download(Activity activity, Js js, String url) {
         if (!isGithubUrl(url)) {
             done(js, false, "لینک به‌روزرسانی معتبر نیست.");
             return;
         }
+        if (!BUSY.compareAndSet(false, true)) return; /* one at a time */
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 && !activity.getPackageManager().canRequestPackageInstalls()) {
+            /* Remember the request: when the user returns from Settings
+               with the permission granted, onResume continues by itself,
+               so no second tap is needed. */
+            pendingUrl = url;
+            pendingJs = js;
+            BUSY.set(false);
             try {
                 activity.startActivity(new Intent(
                         Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         Uri.parse("package:" + activity.getPackageName())));
             } catch (Exception ignored) {}
             done(js, false,
-                    "اول اجازه نصب برنامه از آف‌سو را فعال کن، بعد دوباره روی به‌روزرسانی بزن.");
+                    "اجازه نصب را فعال کن؛ بعد از برگشت، دانلود و نصب خودکار ادامه پیدا می‌کند.");
             return;
         }
         IO.execute(() -> {
@@ -52,10 +69,23 @@ final class UpdateDownloader {
                 File dir = new File(activity.getCacheDir(), "updates");
                 if (!dir.exists() && !dir.mkdirs()) throw new Exception("mkdir");
                 File apk = new File(dir, "offsoo-android.apk");
-                downloadTo(url, apk, pct -> UI.post(() ->
-                        js.eval("window.__barqUpdateProgress&&window.__barqUpdateProgress("
-                                + pct + ")")));
+                File marker = new File(dir, "offsoo-android.url");
+                /* Already downloaded this exact release and it is a valid
+                   zip/APK: install immediately, no re-download. */
+                if (!(apk.isFile() && apk.length() > 0
+                        && url.equals(readMarker(marker)) && isZip(apk))) {
+                    File tmp = new File(dir, "offsoo-android.apk.part");
+                    downloadTo(url, tmp, pct -> UI.post(() ->
+                            js.eval("window.__barqUpdateProgress&&window.__barqUpdateProgress("
+                                    + pct + ")")));
+                    if (!isZip(tmp)) throw new Exception("bad apk");
+                    if (apk.exists() && !apk.delete()) throw new Exception("replace");
+                    if (!tmp.renameTo(apk)) throw new Exception("rename");
+                    Files.write(marker.toPath(),
+                            url.getBytes(StandardCharsets.UTF_8));
+                }
                 UI.post(() -> {
+                    BUSY.set(false);
                     if (install(activity, apk)) {
                         done(js, true, null);
                     } else {
@@ -63,10 +93,44 @@ final class UpdateDownloader {
                     }
                 });
             } catch (Exception e) {
+                BUSY.set(false);
                 UI.post(() -> done(js, false,
                         "دانلود به‌روزرسانی ممکن نشد؛ اتصال اینترنت را بررسی کن."));
             }
         });
+    }
+
+    /** Called from MainActivity.onResume: continue a permission-pending
+        update automatically once unknown-sources is allowed. */
+    static void onResume(Activity activity) {
+        String url = pendingUrl;
+        Js js = pendingJs;
+        if (url == null || js == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && !activity.getPackageManager().canRequestPackageInstalls()) {
+            return; /* still not granted; keep waiting */
+        }
+        pendingUrl = null;
+        pendingJs = null;
+        download(activity, js, url);
+    }
+
+    private static String readMarker(File marker) {
+        try {
+            return new String(Files.readAllBytes(marker.toPath()),
+                    StandardCharsets.UTF_8).trim();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static boolean isZip(File f) {
+        try (FileInputStream in = new FileInputStream(f)) {
+            byte[] magic = new byte[2];
+            return in.read(magic) == 2 && magic[0] == 'P' && magic[1] == 'K';
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private static void done(Js js, boolean ok, String msg) {
@@ -130,6 +194,8 @@ final class UpdateDownloader {
                         }
                     }
                 }
+                out.flush();
+                out.getFD().sync();
             } finally {
                 conn.disconnect();
             }
@@ -149,8 +215,17 @@ final class UpdateDownloader {
                     .build();
             Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.setDataAndType(uri, "application/vnd.android.package-archive");
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
-                    | Intent.FLAG_ACTIVITY_NEW_TASK);
+            /* v1.7.2 fix: the installer popup did not appear on the first
+               tap. Two causes addressed:
+               1) FLAG_ACTIVITY_NEW_TASK put the PackageInstaller in a
+                  separate task that Samsung/OneUI left behind the app;
+                  launching from the Activity in the same task brings it
+                  to the front immediately.
+               2) The read grant must also ride in ClipData, otherwise it
+                  is lost when PackageInstaller forwards the intent to its
+                  own activity and it can silently abort. */
+            intent.setClipData(ClipData.newRawUri("", uri));
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             activity.startActivity(intent);
             return true;
         } catch (Exception e) {
