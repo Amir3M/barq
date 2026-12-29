@@ -421,14 +421,26 @@ html[data-theme="dark"] .topbar #notifyBtn[aria-pressed="false"]{color:#f4f4f5}
 .homecard .hc-updated{font-size:12.5px;color:var(--muted);line-height:1.6}
 @media(max-width:360px){.homecard{padding:16px}.homecard .hc-clock{font-size:28px}.homecard .hc-refresh{padding:10px 16px;font-size:14px}}
 
-/* ===== v1.6.6: bottom shadow fade under floating nav (Muse-like) ===== */
-.bottomfade{position:fixed;left:0;right:0;bottom:0;height:calc(168px + env(safe-area-inset-bottom,0px));pointer-events:none;z-index:40;
-  background:linear-gradient(to top,var(--bg) 0,var(--bg) calc(54px + env(safe-area-inset-bottom,0px)),color-mix(in srgb,var(--bg) 72%,transparent) calc(96px + env(safe-area-inset-bottom,0px)),color-mix(in srgb,var(--bg) 0%,transparent) 100%)}
+/* ===== v1.6.7: sampled bottom-box fade + custom top clock bar ===== */
+:root{--fade:#e9e9e6}
+html[data-theme="dark"]{--fade:#101115}
+.bottomfade{position:fixed;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom,0px));pointer-events:none;z-index:40;
+  background:linear-gradient(to top,var(--fade) 0,var(--fade) calc(52px + env(safe-area-inset-bottom,0px)),color-mix(in srgb,var(--fade) 55%,transparent) calc(78px + env(safe-area-inset-bottom,0px)),color-mix(in srgb,var(--fade) 0%,transparent) 100%)}
 .bottomnav{z-index:50}
-.wrap{padding-bottom:calc(164px + env(safe-area-inset-bottom,0px))}
+.wrap{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
+.topclockbar{position:fixed;top:8px;left:50%;transform:translate(-50%,-14px);z-index:60;pointer-events:none;
+  display:flex;align-items:center;gap:10px;padding:7px 18px;border-radius:999px;white-space:nowrap;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.22);
+  opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s}
+.topclockbar.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.topclockbar .tc-date{font-size:13px;font-weight:650;color:var(--muted)}
+.topclockbar .tc-time{font-size:16px;font-weight:850;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.topclockbar .tc-dot{width:5px;height:5px;border-radius:50%;background:#FFD600;flex:none}
 </style>
 </head>
 <body>
+<div class="topclockbar" id="topClockBar" aria-hidden="true"><span class="tc-date" id="topDateFa"></span><span class="tc-dot"></span><span class="tc-time" id="topClockFa"></span></div>
 <main class="wrap">
   <div class="topbar">
     <div class="brand">
@@ -631,7 +643,7 @@ html[data-theme="dark"] .topbar #notifyBtn[aria-pressed="false"]{color:#f4f4f5}
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.6.6';
+var CURRENT_VERSION = '1.6.7';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
@@ -1700,6 +1712,9 @@ function tickClock() {
   document.getElementById('clockFa').textContent =
     faNum(String(t.hh).padStart(2, '0') + ':' + String(t.mm).padStart(2, '0') +
           ':' + String(t.ss).padStart(2, '0'));
+  document.getElementById('topDateFa').textContent = faDateLabel(tt.today.jalali, tt.today.greg.dow);
+  document.getElementById('topClockFa').textContent =
+    faNum(String(t.hh).padStart(2, '0') + ':' + String(t.mm).padStart(2, '0'));
   syncLastUpdated();
 }
 var notifyBtn = document.getElementById('notifyBtn');
@@ -1822,6 +1837,9 @@ function applyTheme() {
   var btn = document.getElementById('themeBtn');
   btn.title = label; btn.setAttribute('aria-label', label);
   document.getElementById('themeIcon').innerHTML = THEME_ICONS[settings.theme] || THEME_ICONS.system;
+  if (window.BarqNative && window.BarqNative.setStatusBar) {
+    try { window.BarqNative.setStatusBar(dark); } catch (e) {}
+  }
   syncThemeChips();
 }
 function syncThemeChips() {
@@ -2330,6 +2348,7 @@ function showPage(p) {
   if (p === 'alerts') renderAlertsPage();
   if (p === 'settings') { document.getElementById('settingsBox').classList.add('open'); syncSettingsUi(); }
   window.scrollTo(0, 0);
+  if (typeof syncTopClockBar === 'function') syncTopClockBar();
 }
 function locById(id) { return locations.find(function (l) { return l.id === id; }); }
 function openHistoryFor(id) {
@@ -2623,6 +2642,20 @@ function initCardMenu() {
     }
   });
 }
+
+/* Custom centered date/time bar: appears once the home clock card
+   has scrolled out of view, hides again back at the top. */
+function syncTopClockBar() {
+  var bar = document.getElementById('topClockBar');
+  var card = document.getElementById('homeCard');
+  if (!bar || !card) return;
+  var past = currentPage === 'home' && card.style.display !== 'none' &&
+    card.getBoundingClientRect().bottom < 8;
+  bar.classList.toggle('show', past);
+  bar.setAttribute('aria-hidden', past ? 'false' : 'true');
+}
+window.addEventListener('scroll', syncTopClockBar, { passive: true });
+window.addEventListener('resize', syncTopClockBar);
 
 /* ---------- init ---------- */
 applyTheme();

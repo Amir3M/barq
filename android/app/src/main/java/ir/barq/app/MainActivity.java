@@ -8,6 +8,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.content.res.Configuration;
+import android.graphics.Color;
 import android.os.Looper;
 import android.view.View;
 import android.view.WindowInsets;
@@ -43,6 +45,7 @@ public class MainActivity extends Activity {
     private final Queue<String[]> pending = new ArrayDeque<>();
     private final ExecutorService io = Executors.newCachedThreadPool();
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private boolean statusDark = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -111,41 +114,47 @@ public class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new Bridge(), "BarqNative");
         setContentView(webView);
-        hideStatusBar();
+        statusDark = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        applyStatusBar();
         webView.loadUrl("file:///android_asset/index.html");
 
         Scheduler.scheduleAll(this);
     }
 
-    /** Hides the phone status bar; swipe from the top edge reveals it
-     *  temporarily (immersive sticky / transient bars by swipe). */
-    private void hideStatusBar() {
+    /** Status bar stays visible, colored like the app background
+     *  (dark #0c0c0e / light #f5f5f3) with contrasting icons.
+     *  The custom centered date/time pill is drawn by the UI below it. */
+    private void applyStatusBar() {
+        int bg = statusDark ? Color.parseColor("#0c0c0e") : Color.parseColor("#f5f5f3");
+        getWindow().setStatusBarColor(bg);
+        getWindow().setNavigationBarColor(
+                statusDark ? Color.parseColor("#101115") : Color.parseColor("#e9e9e6"));
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = getWindow().getInsetsController();
             if (c != null) {
-                c.setSystemBarsBehavior(
-                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                c.hide(WindowInsets.Type.statusBars());
+                c.show(WindowInsets.Type.statusBars());
+                c.setSystemBarsAppearance(
+                        statusDark ? 0 : WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
             }
-        } else {
-            getWindow().getDecorView().setSystemUiVisibility(
-                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                            | View.SYSTEM_UI_FLAG_FULLSCREEN
-                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        } else if (Build.VERSION.SDK_INT >= 23) {
+            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
+            if (!statusDark) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            getWindow().getDecorView().setSystemUiVisibility(flags);
         }
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) hideStatusBar();
+        if (hasFocus) applyStatusBar();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        hideStatusBar();
+        applyStatusBar();
         // Re-arm alarms: exact-alarm permission or settings may have
         // changed while the app was in the background.
         Scheduler.scheduleAll(this);
@@ -344,6 +353,12 @@ public class MainActivity extends Activity {
         public void downloadUpdate(String url, String name) {
             ui.post(() -> UpdateDownloader.download(MainActivity.this,
                     script -> webView.evaluateJavascript(script, null), url));
+        }
+
+        /** UI theme -> status bar color/icon contrast. */
+        @JavascriptInterface
+        public void setStatusBar(boolean dark) {
+            ui.post(() -> { statusDark = dark; applyStatusBar(); });
         }
 
         @JavascriptInterface
