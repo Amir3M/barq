@@ -94,6 +94,17 @@ button{cursor:pointer}
 .checkbtn{border:1px solid var(--line);background:var(--surface2);border-radius:999px;
   padding:6px 15px;font-weight:700;min-height:38px}
 .checkbtn:disabled{opacity:.55;cursor:wait}
+.update-status{transition:opacity .45s ease}
+.update-status.is-blue{color:#3b82f6;font-weight:700}
+.update-status.is-error{color:#e5484d;font-weight:700}
+.update-status.is-fading{opacity:0}
+.aboutupdate{margin-top:12px;padding:14px 16px;border:1px solid #22a35a;border-radius:22px;background:var(--ok-bg)}
+.aboutupdate[hidden]{display:none}
+.aboutupdate-text{color:#22a35a;font-weight:800;line-height:1.8}
+.aboutupdate.is-error{border-color:#e5484d;background:rgba(229,72,77,.08)}
+.aboutupdate.is-error .aboutupdate-text{color:#e5484d}
+.aboutupdate-btn{margin-top:10px;min-height:52px;padding:12px 28px;border:0;border-radius:999px;background:#22a35a;color:#fff;font-size:15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
+.aboutupdate-btn:disabled{opacity:.6;cursor:wait}
 .settings h3{margin:0 0 2px;font-size:.95rem}
 .settings .small{margin:0}
 .hourchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -597,7 +608,7 @@ button svg,.avatar svg,.iconbtn svg,.toolbtn svg{display:block;flex:none;margin:
   </section>
   <section class="page" id="settingsPage" hidden aria-label="تنظیمات">
     <h2 class="pagetitle">تنظیمات</h2>
-    <div class="panel" id="settingsPagePanel"></div><div class="panel"><h3>درباره OFFSOO</h3><p>پیش از تاریکی، باخبر شو. برنامه اطلاع‌رسانی و پیش‌بینی احتمالی خاموشی برق مازندران.</p><p class="small">منبع رسمی: <a href="https://khamooshi.maztozi.ir/">سامانه شرکت توزیع برق مازندران</a></p><p class="small">ساعت پایان تقریبی است و پیش‌بینی جایگزین برنامه رسمی نیست.</p><p class="small">نسخه فعلی: <bdi id="currentVersion"></bdi></p><div class="checkrow"><button class="checkbtn" id="checkUpdateBtn" type="button">بررسی به‌روزرسانی</button><span class="small" id="updateStatus" aria-live="polite"></span></div></div><div class="panel"><h3>حساب کاربری</h3><p>اتصال به حساب گوگل</p><span class="small">به‌زودی · هنوز فعال نیست</span></div>
+    <div class="panel" id="settingsPagePanel"></div><div class="panel"><h3>درباره OFFSOO</h3><p>پیش از تاریکی، باخبر شو. برنامه اطلاع‌رسانی و پیش‌بینی احتمالی خاموشی برق مازندران.</p><p class="small">منبع رسمی: <a href="https://khamooshi.maztozi.ir/">سامانه شرکت توزیع برق مازندران</a></p><p class="small">ساعت پایان تقریبی است و پیش‌بینی جایگزین برنامه رسمی نیست.</p><p class="small">نسخه فعلی: <bdi id="currentVersion"></bdi></p><div class="checkrow"><button class="checkbtn" id="checkUpdateBtn" type="button">بررسی به‌روزرسانی</button><span class="small update-status" id="updateStatus" aria-live="polite"></span></div><div class="aboutupdate" id="aboutUpdate" hidden role="status"><div class="aboutupdate-text" id="aboutUpdateText"></div><span class="updateprog" id="aboutUpdateProg"><div id="aboutUpdateProgFill"></div></span><button class="aboutupdate-btn" id="aboutUpdateBtn" type="button">به‌روزرسانی</button></div></div><div class="panel"><h3>حساب کاربری</h3><p>اتصال به حساب گوگل</p><span class="small">به‌زودی · هنوز فعال نیست</span></div>
   </section>
   <section class="note" id="homeNote">
     <p>هر بار برنامه را باز کنی، برنامه خاموشی همه موقعیت‌ها تازه می‌شود. در نسخه اندروید بررسی شبانه و هشدارهای قبل از خاموشی حتی با برنامه بسته هم انجام می‌شود؛ صبح‌ها هم برنامه همان روز دوباره گرفته می‌شود.</p>
@@ -696,7 +707,7 @@ button svg,.avatar svg,.iconbtn svg,.toolbtn svg{display:block;flex:none;margin:
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.7.4';
+var CURRENT_VERSION = '1.7.5';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
@@ -1964,15 +1975,60 @@ function showUpdateBanner(force) {
   banner.classList.add('show');
   return true;
 }
-function setUpdateStatus(text) {
+var updateStatusTimer = null;
+var updateDownloading = false;
+function setUpdateStatus(text, kind, temporary) {
   var el = document.getElementById('updateStatus');
-  if (el) el.textContent = text || '';
+  if (!el) return;
+  if (updateStatusTimer) { clearTimeout(updateStatusTimer); updateStatusTimer = null; }
+  el.className = 'small update-status' + (kind ? ' is-' + kind : '');
+  el.textContent = text || '';
+  if (temporary && text) {
+    updateStatusTimer = setTimeout(function () {
+      el.classList.add('is-fading');
+      updateStatusTimer = setTimeout(function () {
+        el.textContent = '';
+        el.className = 'small update-status';
+        updateStatusTimer = null;
+      }, 500);
+    }, 4000);
+  }
+}
+function hideAboutUpdate() {
+  var box = document.getElementById('aboutUpdate');
+  if (box) box.hidden = true;
+}
+function showAboutUpdate(text, opts) {
+  opts = opts || {};
+  var box = document.getElementById('aboutUpdate');
+  var btn = document.getElementById('aboutUpdateBtn');
+  if (!box || !btn) return;
+  box.hidden = false;
+  box.classList.toggle('is-error', !!opts.error);
+  document.getElementById('aboutUpdateText').textContent = text || '';
+  btn.textContent = opts.buttonText || 'به‌روزرسانی';
+  btn.disabled = !!opts.buttonDisabled;
+  btn.hidden = !!opts.hideButton;
+}
+function syncAboutUpdate() {
+  if (updateDownloading) return;
+  if (!latestRelease || !versionNewer(latestRelease.version, CURRENT_VERSION)) {
+    hideAboutUpdate();
+    return;
+  }
+  if (!pickUpdateAsset() && /Android/i.test(navigator.userAgent || '')) {
+    showAboutUpdate('نسخه جدید ' + faNum(latestRelease.version) +
+      ' منتشر شده ولی فایلش هنوز آماده نیست؛ چند دقیقه دیگر دوباره بررسی کن.',
+      { buttonText: 'در حال آماده‌سازی…', buttonDisabled: true });
+  } else {
+    showAboutUpdate('نسخه جدید ' + faNum(latestRelease.version) + ' منتشر شده است.');
+  }
 }
 function checkForUpdate(manual) {
   if (updateChecking) return Promise.resolve(null);
   updateChecking = true;
   var btn = document.getElementById('checkUpdateBtn');
-  if (manual) { btn.disabled = true; setUpdateStatus('در حال بررسی…'); }
+  if (manual) { btn.disabled = true; hideAboutUpdate(); setUpdateStatus('در حال بررسی…'); }
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
   var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
   /* no-store + cache-buster: GitHub sends Cache-Control max-age=60 and the
@@ -1998,15 +2054,12 @@ function checkForUpdate(manual) {
     };
     var newer = versionNewer(version, CURRENT_VERSION);
     showUpdateBanner(!!manual);
+    syncAboutUpdate();
     if (manual) {
-      if (newer && !pickUpdateAsset() && /Android/i.test(navigator.userAgent || '')) {
-        setUpdateStatus('نسخه جدید ' + faNum(version) +
-          ' منتشر شده ولی فایلش هنوز آماده نیست؛ چند دقیقه دیگر دوباره بررسی کن.');
-      } else if (newer) {
-        setUpdateStatus('نسخه جدید ' + faNum(version) +
-          ' منتشر شده است؛ از بنر بالای صفحه نصبش کن.');
+      if (newer) {
+        setUpdateStatus('');
       } else {
-        setUpdateStatus('برنامه به‌روز است. (آخرین نسخه: ' + faNum(version) + ')');
+        setUpdateStatus('آخرین نسخه نصب است. (نسخه ' + faNum(version) + ')', 'blue', true);
       }
     }
     return latestRelease;
@@ -2019,7 +2072,8 @@ function checkForUpdate(manual) {
           ? 'محدودیت موقت گیت‌هاب'
         : (err && /^http /.test(err.message || '')) ? 'خطای سرور (' + faNum(err.message.slice(5)) + ')'
         : 'اتصال برقرار نشد';
-      setUpdateStatus('بررسی ممکن نشد: ' + why + '. دوباره تلاش کن.');
+      hideAboutUpdate();
+      setUpdateStatus('بررسی ممکن نشد: ' + why + '. دوباره تلاش کن.', 'error');
     }
     return null; /* silent otherwise: never a scary error */
   }).then(function (r) {
@@ -2044,22 +2098,28 @@ function pickUpdateAsset() {
   return null;
 }
 window.__barqUpdateProgress = function (pct) {
-  var bar = document.getElementById('updateProg');
-  bar.classList.add('show');
-  document.getElementById('updateProgFill').style.width =
-    Math.max(0, Math.min(100, pct)) + '%';
-  document.getElementById('updateText').textContent =
-    'در حال دانلود نسخه جدید… ' + faNum(Math.round(pct)) + '٪';
+  var w = Math.max(0, Math.min(100, pct)) + '%';
+  var label = 'در حال دانلود نسخه جدید… ' + faNum(Math.round(pct)) + '٪';
+  document.getElementById('updateProg').classList.add('show');
+  document.getElementById('updateProgFill').style.width = w;
+  document.getElementById('updateText').textContent = label;
+  showAboutUpdate(label, { buttonDisabled: true });
+  document.getElementById('aboutUpdateProg').classList.add('show');
+  document.getElementById('aboutUpdateProgFill').style.width = w;
 };
 window.__barqUpdateDone = function (ok, msg) {
-  var btn = document.getElementById('updateBtn');
-  btn.disabled = false;
+  updateDownloading = false;
+  document.getElementById('updateBtn').disabled = false;
   document.getElementById('updateProg').classList.remove('show');
+  document.getElementById('aboutUpdateProg').classList.remove('show');
   if (ok) {
     document.getElementById('updateText').textContent =
       'دانلود تمام شد؛ نصب را تأیید کن.';
+    showAboutUpdate('دانلود تمام شد؛ نصب را تأیید کن.', { buttonText: 'نصب' });
   } else {
     showUpdateBanner(true);
+    showAboutUpdate(msg || 'دانلود به‌روزرسانی ممکن نشد؛ دوباره تلاش کن.',
+      { error: true, buttonText: 'تلاش دوباره' });
     toast(msg || 'دانلود به‌روزرسانی ممکن نشد؛ از صفحه ریلیز دانلود کن.');
   }
 };
@@ -2068,10 +2128,15 @@ function startUpdate() {
   var asset = pickUpdateAsset();
   var btn = document.getElementById('updateBtn');
   if (window.BarqNative && window.BarqNative.downloadUpdate && asset) {
+    updateDownloading = true;
     btn.disabled = true;
+    setUpdateStatus('');
     document.getElementById('updateText').textContent = 'در حال دانلود نسخه جدید…';
     document.getElementById('updateProg').classList.add('show');
     document.getElementById('updateProgFill').style.width = '0%';
+    showAboutUpdate('در حال دانلود نسخه جدید…', { buttonDisabled: true });
+    document.getElementById('aboutUpdateProg').classList.add('show');
+    document.getElementById('aboutUpdateProgFill').style.width = '0%';
     var r;
     try { r = window.BarqNative.downloadUpdate(asset.url, asset.name); }
     catch (e) { r = null; window.__barqUpdateDone(false); }
@@ -2085,6 +2150,7 @@ function startUpdate() {
   window.open(latestRelease.page || RELEASE_PAGE, '_blank', 'noopener');
 }
 document.getElementById('updateBtn').addEventListener('click', startUpdate);
+document.getElementById('aboutUpdateBtn').addEventListener('click', startUpdate);
 document.getElementById('updateDismiss').addEventListener('click', function () {
   if (latestRelease) {
     try { localStorage.setItem('offsoo.updateDismissed', latestRelease.version); }
