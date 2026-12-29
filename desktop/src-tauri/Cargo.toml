@@ -1,6 +1,6 @@
 [package]
 name = "offsoo"
-version = "1.4.0"
+version = "1.5.0"
 description = "OFFSOO — پیش از تاریکی، باخبر شو. برنامه خاموشی برق مازندران"
 edition = "2021"
 

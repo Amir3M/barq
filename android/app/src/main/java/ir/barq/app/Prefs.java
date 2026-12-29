@@ -27,6 +27,7 @@ final class Prefs {
     /** Schedule JSON fetched by the nightly background check, read by
      *  the UI on open via BarqNative.getNativeCache(). */
     static final String KEY_NATIVE_CACHE = "native_cache";
+    static final String KEY_HISTORY = "history_v1";
 
     static SharedPreferences of(Context ctx) {
         return ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE);

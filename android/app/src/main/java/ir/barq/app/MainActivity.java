@@ -252,6 +252,21 @@ public class MainActivity extends Activity {
             Scheduler.scheduleAll(MainActivity.this);
         }
 
+        /** Mirrors history/feedback store (v1.5.0) for persistence. */
+        @JavascriptInterface
+        public void saveHistory(String json) {
+            getSharedPreferences(Prefs.NAME, MODE_PRIVATE)
+                    .edit()
+                    .putString(Prefs.KEY_HISTORY, json)
+                    .apply();
+        }
+
+        @JavascriptInterface
+        public String getHistory() {
+            return getSharedPreferences(Prefs.NAME, MODE_PRIVATE)
+                    .getString(Prefs.KEY_HISTORY, "");
+        }
+
         @JavascriptInterface
         public boolean notificationGranted() {
             return Build.VERSION.SDK_INT < 33

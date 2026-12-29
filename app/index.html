@@ -222,6 +222,61 @@ input[type=color]{width:42px;height:42px;border:2px dashed var(--line);border-ra
   display:none;max-width:640px;margin:0 auto}
 .toast.show{display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ===== v1.5.0 kit theme + compact dashboard + bottom nav ===== */
+:root{--bg:#f5f5f7;--surface:#fff;--surface2:#ededf0;--ink:#18181b;--muted:#62626c;--line:#dedee3;--ok:#08764c;--err:#b42332}
+html[data-theme="dark"]{--bg:#101012;--surface:#1b1b1f;--surface2:#26262b;--ink:#f5f5f7;--muted:#aaaab3;--line:#333339;--ok:#65cda0;--err:#ff7474}
+.wrap{max-width:560px;padding:10px 12px 96px}
+.card{border-radius:18px;padding:6px 12px;margin:0 0 8px;box-shadow:none}
+.cardhead{gap:7px}
+.avatar{width:32px;height:32px;border-radius:10px}
+.avatar svg{width:18px;height:18px}
+.avatar.sm{width:28px;height:28px}
+.card h2{font-size:14px;line-height:1.35}
+.feeder{font-size:10px}
+.count{margin:2px 0}
+.count-label{font-size:11px}
+.outage{padding:3px 0}
+.outage .start,.outage .end{font-size:17px}
+.outage .meta{font-size:10px}
+.daylabel{font-size:11px;margin:2px 0 0}
+.state{padding:8px 10px;font-size:12px;border-radius:12px}
+.updated{font-size:10px}
+.notifyrow{padding:4px 0 2px}
+.nchip{min-height:36px;padding:5px 10px;font-size:11px}
+.predline{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted);border-top:1px solid var(--line);padding-top:3px;margin-top:3px}
+.predline b{color:var(--ink);font-weight:600}
+.cardtools2{display:flex;gap:3px;border-top:1px solid var(--line);margin-top:2px}
+.cardtools2 button{flex:1;background:transparent;border:0;min-height:44px;font-size:11px;color:var(--muted);border-radius:8px;white-space:nowrap}
+.cardtools2 button:first-child{color:var(--ink)}
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,560px);display:flex;background:var(--surface);border-top:1px solid var(--line);padding:3px 4px max(3px,env(safe-area-inset-bottom));z-index:50}
+.bottomnav button{flex:1;background:none;border:0;display:grid;justify-items:center;gap:1px;font-size:10px;min-height:48px;padding:4px 2px;color:var(--muted);border-radius:10px}
+.bottomnav button svg{width:19px;height:19px}
+.bottomnav button.active{color:var(--ink);background:var(--surface2);box-shadow:inset 0 3px var(--yellow)}
+.page h2.pagetitle{font-size:18px;margin:10px 0}
+.panel{background:var(--surface);border-radius:18px;padding:14px;margin:0 0 10px}
+.forecast{border:1px dashed #a99a58;border-radius:16px;padding:12px;margin-top:10px}
+.chartrow{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;margin:7px 0}
+.track{height:14px;background:var(--surface2);border-radius:6px;position:relative;direction:ltr}
+.track i{position:absolute;height:100%;border-radius:6px;background:var(--ok)}
+.history-row{padding:10px 0;border-bottom:1px solid var(--line)}
+.source{font-size:12px;color:var(--muted)}
+button.mini{min-height:36px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-size:11px;margin-top:5px}
+.alertloc{padding:10px 0;border-bottom:1px solid var(--line)}
+.alerthead{display:flex;align-items:center;gap:8px}
+select,input[type=time]{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;max-width:100%}
+.fbiv{display:flex;gap:10px;flex-wrap:wrap}
+.fbiv label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.menuitems{display:grid;gap:6px;margin-top:10px}
+.menuitems button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);text-align:start;padding:10px 14px}
+.menuitems button.danger{color:var(--err)}
+.dashhead{display:flex;align-items:center;justify-content:space-between;margin:4px 0 6px}
+.dashhead h2{font-size:15px;margin:0}
+.addmini{width:44px;height:44px;border-radius:14px;border:0;background:var(--yellow);color:#111;font-size:21px;font-weight:700}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:12px}
+.toggle input{width:20px;height:20px;accent-color:var(--yellow)}
+.toast{bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(max-width:360px){.card{padding-inline:8px}.outage .start,.outage .end{font-size:15px}.cardtools2 button{font-size:10px;padding-inline:2px}}
 </style>
 </head>
 <body>
@@ -232,6 +287,7 @@ input[type=color]{width:42px;height:42px;border:2px dashed var(--line);border-ra
       <div><h1>OFFSOO</h1><small>پیش از تاریکی، باخبر شو</small></div>
     </div>
     <div class="spacer"></div>
+    <button class="addmini" id="addBtn" aria-label="افزودن موقعیت" title="افزودن موقعیت">＋</button>
     <button class="iconbtn" id="notifyBtn" aria-pressed="false" title="اجازه اعلان" aria-label="اجازه اعلان">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
     </button>
@@ -268,6 +324,7 @@ input[type=color]{width:42px;height:42px;border:2px dashed var(--line);border-ra
     <div class="hourchips" id="hourChips" role="group" aria-label="ساعت‌های بررسی شبانه به وقت تهران"></div>
     <p class="small" id="settingsHint"></p>
     </div>
+    <div class="sect"><label class="toggle"><span>اعلان پیش‌بینی (احتمالی)<br><span class="small">پیش‌فرض خاموش است؛ پیش‌بینی جایگزین برنامه رسمی نیست.</span></span><input type="checkbox" id="predNotifyToggle"></label></div>
     <div class="sect">
     <h3>به‌روزرسانی برنامه</h3>
     <p class="small">نسخه فعلی: <bdi id="currentVersion"></bdi></p>
@@ -287,14 +344,80 @@ input[type=color]{width:42px;height:42px;border:2px dashed var(--line);border-ra
     </button>
   </section>
 
+  <div class="dashhead" id="dashHead"><h2>موقعیت‌های من</h2><span class="small">برای تغییر ترتیب، دستگیره کارت را بکش</span></div>
   <section class="cards" id="cards" aria-live="polite"></section>
 
-  <section class="note">
+  
+  <section class="page" id="calendarPage" hidden aria-label="تقویم و تاریخچه">
+    <h2 class="pagetitle">تقویم و تاریخچه</h2>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <b>الگوی خاموشی</b>
+        <select id="historyLocation" aria-label="انتخاب موقعیت"></select>
+      </div>
+      <p class="small">محور ساعت ۰۰ تا ۲۴ · سبز: بازه ثبت‌شده/واقعی</p>
+      <div id="historyChart"></div>
+      <div id="historyPrediction"></div>
+    </div>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <b>سوابق روزانه</b>
+        <button type="button" class="mini" id="manualFeedbackBtn">＋ ثبت واقعی</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </section>
+  <section class="page" id="alertsPage" hidden aria-label="اعلان‌ها">
+    <h2 class="pagetitle">اعلان‌ها</h2>
+    <div class="panel"><p class="small">هشدارهای هر موقعیت را جداگانه تنظیم کن.</p><div id="alertsList"></div></div>
+  </section>
+  <section class="page" id="settingsPage" hidden aria-label="تنظیمات">
+    <h2 class="pagetitle">تنظیمات</h2>
+    <div class="panel" id="settingsPagePanel"></div>
+  </section>
+  <section class="note" id="homeNote">
     <p>هر بار برنامه را باز کنی، برنامه خاموشی همه موقعیت‌ها تازه می‌شود. در نسخه اندروید بررسی شبانه و هشدارهای قبل از خاموشی حتی با برنامه بسته هم انجام می‌شود؛ صبح‌ها هم برنامه همان روز دوباره گرفته می‌شود.</p>
     <p>منبع داده: <a href="https://khamooshi.maztozi.ir/" target="_blank" rel="noopener">سامانه اطلاع‌رسانی خاموشی‌های برق مازندران</a> — ساعت پایان در پاسخ سامانه نیست و تقریبی (بر اساس نمایش خود سامانه) نشان داده می‌شود.</p>
   </section>
 </main>
 
+
+<nav class="bottomnav" aria-label="ناوبری اصلی">
+  <button type="button" data-page="home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg>خانه</button>
+  <button type="button" data-page="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>تقویم/تاریخچه</button>
+  <button type="button" data-page="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>اعلان‌ها</button>
+  <button type="button" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>تنظیمات</button>
+</nav>
+<dialog id="feedbackDialog" aria-labelledby="fbTitle"><div class="sheet">
+  <div class="sheethead"><h2 id="fbTitle">آیا خاموشی طبق برنامه بود؟</h2>
+  <button class="iconbtn" data-close aria-label="بستن">✕</button></div>
+  <p class="small" id="fbName"></p><p id="fbOfficial"></p>
+  <label class="toggle"><span>نتیجه واقعی</span>
+    <select id="fbType">
+      <option value="correct">بله، طبق برنامه بود</option>
+      <option value="different">زمان متفاوت بود</option>
+      <option value="none">قطع نشد</option>
+      <option value="ongoing">هنوز ادامه دارد</option>
+      <option value="unknown">اطلاع ندارم</option>
+    </select></label>
+  <div id="fbIntervalsWrap"><div id="fbIntervals"></div>
+    <button type="button" class="mini" id="fbAddInterval">＋ بازه دیگر</button>
+    <p class="small">پایان بعد از نیمه‌شب هم قابل ثبت است (مثلاً شروع ۲۳:۰۰ و پایان ۰۱:۰۰).</p></div>
+  <p class="small">عدم پاسخ به معنی عدم خاموشی نیست.</p>
+  <div style="display:flex;gap:8px"><button class="ghostbtn" id="fbLater" style="flex:1">بعداً</button>
+  <button class="bigbtn" id="fbSave" style="flex:2">ثبت نتیجه</button></div>
+</div></dialog>
+<dialog id="cardMenuDialog" aria-labelledby="menuTitle"><div class="sheet">
+  <div class="sheethead"><h2 id="menuTitle">موقعیت</h2>
+  <button class="iconbtn" data-close aria-label="بستن">✕</button></div>
+  <p class="small" id="menuDetail"></p>
+  <div class="menuitems">
+    <button type="button" id="menuEdit">ویرایش موقعیت</button>
+    <button type="button" id="menuUp">↑ جابه‌جایی به بالا</button>
+    <button type="button" id="menuDown">↓ جابه‌جایی به پایین</button>
+    <button type="button" id="menuDelete" class="danger">حذف موقعیت</button>
+  </div>
+</div></dialog>
 <dialog id="mapDialog" aria-labelledby="mapTitle">
   <div class="sheet">
     <div class="sheethead">
@@ -348,7 +471,7 @@ input[type=color]{width:42px;height:42px;border:2px dashed var(--line);border-ra
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.4.0';
+var CURRENT_VERSION = '1.5.0';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
@@ -453,7 +576,7 @@ function save() {
 /* ---------- settings (notifications + theme) ---------- */
 var SET_KEY = 'barq.settings.v1';
 var SCHED_KEY = 'barq.schedule.v1';
-var settings = { hours: [21, 22, 23], theme: 'system' };
+var settings = { hours: [21, 22, 23], theme: 'system', predNotify: false };
 try {
   var savedSettings = JSON.parse(localStorage.getItem(SET_KEY) || 'null');
   if (savedSettings) for (var k in settings) if (k in savedSettings) settings[k] = savedSettings[k];
@@ -1005,12 +1128,19 @@ function render() {
       '<div class="cardhead"><div class="avatar" style="color:' + avatarInk(loc.color) + '">' + iconSvg(loc.icon) + '</div>' +
       '<div><h2>' + esc(loc.name) + '</h2>' +
       (loc.pgds ? '<div class="feeder">فیدر: <span dir="ltr">' + esc(loc.pgds) + '</span></div>' : '') +
-      '</div><div class="cardtools">' + dragHandleHtml(loc) +
-      '<button class="toolbtn" data-edit="' + loc.id + '" aria-label="ویرایش ' + esc(loc.name) + '">' +
+      '</div><div class="cardtools">' +
+      '<button class="toolbtn" data-menu="' + loc.id + '" aria-label="منوی ' + esc(loc.name) + '">•••</button>' +
+      dragHandleHtml(loc) +
+      '<button class="toolbtn sr" data-edit="' + loc.id + '" aria-label="ویرایش ' + esc(loc.name) + '">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>' +
-      '<button class="toolbtn" data-del="' + loc.id + '" aria-label="حذف ' + esc(loc.name) + '">' +
+      '<button class="toolbtn sr" data-del="' + loc.id + '" aria-label="حذف ' + esc(loc.name) + '">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>' +
-      '</div></div>' + cardBody(loc) + notifyRowHtml(loc) + '</article>';
+      '</div></div>' + cardBody(loc) + predictionLineHtml(loc) +
+      '<div class="cardtools2">' +
+      '<button type="button" data-fb="' + loc.id + '">ثبت نتیجه</button>' +
+      '<button type="button" data-hist="' + loc.id + '">تاریخچه</button>' +
+      '<button type="button" data-alerts="' + loc.id + '">اعلان</button></div>' +
+      notifyRowHtml(loc) + '</article>';
   }).join('');
   if (locations.length)
     h += '<button class="bigbtn addbtn" id="addMore">' +
@@ -1018,6 +1148,18 @@ function render() {
       'افزودن موقعیت</button>';
   cardsEl.innerHTML = h;
   bindDragHandles();
+  cardsEl.querySelectorAll('[data-fb]').forEach(function (b) {
+    b.addEventListener('click', function () { openFeedback(b.getAttribute('data-fb')); });
+  });
+  cardsEl.querySelectorAll('[data-hist]').forEach(function (b) {
+    b.addEventListener('click', function () { openHistoryFor(b.getAttribute('data-hist')); });
+  });
+  cardsEl.querySelectorAll('[data-alerts]').forEach(function (b) {
+    b.addEventListener('click', function () { showPage('alerts'); });
+  });
+  cardsEl.querySelectorAll('[data-menu]').forEach(function (b) {
+    b.addEventListener('click', function () { openCardMenu(b.getAttribute('data-menu')); });
+  });
   var add = document.getElementById('addMore');
   if (add) add.addEventListener('click', function () { openMap(null); });
   cardsEl.querySelectorAll('[data-retry]').forEach(function (b) {
@@ -1077,11 +1219,13 @@ function refreshOne(id, opts) {
     var changed = !!(loc.lastSnapshot != null && loc.lastSnapshot !== snap);
     loc.lastSnapshot = snap; save();
     storeCache(loc, result);
+    recordSnapshot(loc, result, null);
     state[id] = { status: 'ok', result: result, changed: changed, fetchedAt: Date.now() };
     persistSchedule();
     render();
     return { loc: loc, result: result, changed: changed };
   }).catch(function (err) {
+    recordSnapshot(loc, null, err);
     var entry = outageCache[id];
     if (entry && entry.list) {
       /* Failed fetch never clears cached data. */
@@ -1446,7 +1590,7 @@ function setSettingsOpen(open) {
 }
 document.getElementById('settingsBtn').addEventListener('click', function (e) {
   e.stopPropagation();
-  setSettingsOpen(!document.getElementById('settingsBox').classList.contains('open'));
+  showPage('settings');
 });
 document.addEventListener('click', function (e) {
   var box = document.getElementById('settingsBox');
@@ -1698,6 +1842,565 @@ function checkPreAlerts() {
   }
 }
 
+/* ================= v1.5.0: history / feedback / prediction ================= */
+var HIST_KEY = 'offsoo.history.v1';
+var PRED_KEY = 'offsoo.predictions.v1';
+var histStore = { snapshots: {}, feedback: {}, prompts: {} };
+try {
+  var _hs = JSON.parse(localStorage.getItem(HIST_KEY) || 'null');
+  if (_hs && _hs.snapshots) histStore = _hs;
+} catch (e) {}
+if (!histStore.snapshots) histStore.snapshots = {};
+if (!histStore.feedback) histStore.feedback = {};
+if (!histStore.prompts) histStore.prompts = {};
+function saveHist() {
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(histStore)); } catch (e) {}
+  if (window.BarqNative && window.BarqNative.saveHistory) {
+    try { window.BarqNative.saveHistory(JSON.stringify(histStore)); } catch (e) {}
+  }
+}
+function loadNativeHist() {
+  if (!window.BarqNative || !window.BarqNative.getHistory) return;
+  try {
+    var raw = window.BarqNative.getHistory();
+    if (!raw) return;
+    var n = JSON.parse(raw);
+    if (n && n.snapshots && !Object.keys(histStore.snapshots).length) {
+      histStore = n; saveHist();
+    }
+  } catch (e) {}
+}
+function dateKeyAdd(jalaliStr, days) {
+  var m = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(jalaliStr || '');
+  if (!m) return jalaliStr;
+  var g = jalaliToGreg(+m[1], +m[2], +m[3]);
+  var g2 = addDaysGreg(g.y, g.m, g.d, days);
+  var j = gregToJalali(g2.y, g2.m, g2.d);
+  return apiDate(j);
+}
+function jalaliLabel(str) {
+  var m = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(str || '');
+  if (!m) return str || '';
+  var g = jalaliToGreg(+m[1], +m[2], +m[3]);
+  return faDateLabel({ y: +m[1], m: +m[2], d: +m[3] }, g.dow);
+}
+function timeToMin(t) {
+  var m = /^(\d{1,2}):(\d{2})/.exec(t || '');
+  return m ? (+m[1]) * 60 + (+m[2]) : null;
+}
+function minToTime(n) {
+  n = ((n % 1440) + 1440) % 1440;
+  return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+}
+/* Record a versioned official snapshot for today+tomorrow.
+   status: 'ok' (list may be empty = none registered) | 'failed' | 'unpublished'
+   Empty success never deletes earlier versions. */
+function recordSnapshot(loc, result, err) {
+  var tt = todayTomorrow();
+  var dates = result ? [result.today, result.tomorrow]
+                     : [apiDate(tt.today.jalali), apiDate(tt.tomorrow.jalali)];
+  var byLoc = histStore.snapshots[loc.id] || (histStore.snapshots[loc.id] = {});
+  dates.forEach(function (date, idx) {
+    var day = byLoc[date] || (byLoc[date] = { versions: [] });
+    var intervals = [], status;
+    if (err) status = 'failed';
+    else {
+      intervals = result.list.filter(function (o) { return o.date === date; })
+        .map(function (o) {
+          return { id: o.number || (date + '|' + o.time), start: o.time,
+                   endApprox: endApprox(o.time), planned: !!o.planned,
+                   address: o.address || '', reason: o.reason || '' };
+        });
+      /* tomorrow with no records before nightly publication window */
+      status = (!intervals.length && idx === 1 && tehranNow().hh < 21)
+        ? 'unpublished' : 'ok';
+    }
+    var snap = { fetchedAt: Date.now(), status: status, feeder: loc.pgds || '',
+                 intervals: intervals };
+    var last = day.versions[day.versions.length - 1];
+    var sig = JSON.stringify([snap.status, snap.feeder, snap.intervals]);
+    if (!last || JSON.stringify([last.status, last.feeder, last.intervals]) !== sig) {
+      snap.version = (last ? last.version : 0) + 1;
+      day.versions.push(snap);
+      if (day.versions.length > 40) day.versions.splice(0, day.versions.length - 40);
+    } else {
+      last.fetchedAt = snap.fetchedAt;
+    }
+    day.latest = day.versions[day.versions.length - 1];
+  });
+  saveHist();
+}
+function latestSnap(locId, date) {
+  var d = (histStore.snapshots[locId] || {})[date];
+  return d ? d.latest : null;
+}
+/* Day series for prediction: only days with a definitive official answer
+   (ok) or user feedback. Missing/failed/unpublished days stay missing. */
+function daySeries(locId) {
+  var dates = {};
+  Object.keys(histStore.snapshots[locId] || {}).forEach(function (d) { dates[d] = 1; });
+  Object.keys(histStore.feedback[locId] || {}).forEach(function (d) { dates[d] = 1; });
+  return Object.keys(dates).sort().map(function (date) {
+    var snap = latestSnap(locId, date);
+    var fb = (histStore.feedback[locId] || {})[date];
+    var official = (snap && snap.status === 'ok')
+      ? snap.intervals.map(function (i) { return i.start; }) : null;
+    var actual = null, confirmedNone = false;
+    if (fb) {
+      if (fb.type === 'none') confirmedNone = true;
+      else if (fb.intervals && fb.intervals.length)
+        actual = fb.intervals.map(function (i) { return i.start; });
+    }
+    return { date: date, official: official, actual: actual,
+             confirmedNone: confirmedNone,
+             starts: actual || official,
+             known: !!(actual || official || confirmedNone),
+             hasOutage: actual ? true : confirmedNone ? false
+               : official ? official.length > 0 : null };
+  });
+}
+/* Prediction engine: baseline + shift + periodic 3..14 + no-outage.
+   Returns {abstain:true,reason} or {starts:[min], confidence:'low|medium',
+   basis, modelVersion}. No numeric probability. */
+var PRED_MODEL = 'v1.5.0-1';
+function predictFor(locId, targetDate) {
+  var series = daySeries(locId).filter(function (d) { return d.date < targetDate; });
+  var known = series.filter(function (d) { return d.known; });
+  if (known.length < 4)
+    return { abstain: true, reason: 'داده کافی نیست', modelVersion: PRED_MODEL };
+  /* consecutive known days ending yesterday */
+  var consec = [];
+  var expect = dateKeyAdd(targetDate, -1);
+  for (var i = series.length - 1; i >= 0; i--) {
+    if (series[i].date !== expect) break;
+    if (!series[i].known) break;
+    consec.unshift(series[i]);
+    expect = dateKeyAdd(expect, -1);
+  }
+  /* periodic pattern 3..14: need >=2 full cycles validated */
+  for (var period = 3; period <= 14; period++) {
+    if (consec.length < period * 2 + 1) continue;
+    var okCycle = true;
+    for (var j = consec.length - 1; j >= period; j--) {
+      if (consec[j].hasOutage !== consec[j - period].hasOutage) { okCycle = false; break; }
+      if (consec[j].hasOutage && consec[j - period].hasOutage) {
+        var a = timeToMin((consec[j].starts || [])[0]);
+        var b = timeToMin((consec[j - period].starts || [])[0]);
+        if (a == null || b == null || Math.abs(a - b) > 30) { okCycle = false; break; }
+      }
+    }
+    if (okCycle) {
+      var ref = consec[consec.length - period];
+      if (!ref.hasOutage)
+        return { starts: [], confidence: 'medium', modelVersion: PRED_MODEL,
+                 basis: 'الگوی تناوبی ' + faNum(period) + 'روزه؛ روز بدون خاموشی' };
+      return { starts: (ref.starts || []).map(timeToMin).filter(function (x) { return x != null; }),
+               confidence: 'medium', modelVersion: PRED_MODEL,
+               basis: 'الگوی تناوبی ' + faNum(period) + 'روزه' };
+    }
+  }
+  /* start-time shift: last 3 consecutive outage days, constant delta */
+  var last3 = consec.slice(-3);
+  if (last3.length === 3 && last3.every(function (d) { return d.hasOutage && d.starts && d.starts.length; })) {
+    var v = last3.map(function (d) { return timeToMin(d.starts[0]); });
+    var d1 = v[1] - v[0], d2 = v[2] - v[1];
+    if (d1 === d2 && d1 !== 0 && v[2] + d1 >= 0 && v[2] + d1 < 1440)
+      return { starts: [v[2] + d1], confidence: 'low', modelVersion: PRED_MODEL,
+               basis: 'روند جابه‌جایی ساعت شروع در سه روز پیاپی' };
+    if (d1 === 0 && d2 === 0)
+      return { starts: [v[2]], confidence: 'medium', modelVersion: PRED_MODEL,
+               basis: 'ساعت شروع ثابت در سه روز پیاپی' };
+  }
+  /* baseline: most common start among last 7 known outage days */
+  var recent = known.slice(-7).filter(function (d) { return d.hasOutage && d.starts && d.starts.length; });
+  if (recent.length >= 3) {
+    var counts = {};
+    recent.forEach(function (d) { counts[d.starts[0]] = (counts[d.starts[0]] || 0) + 1; });
+    var best = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
+    if (counts[best] >= 3)
+      return { starts: [timeToMin(best)], confidence: 'low', modelVersion: PRED_MODEL,
+               basis: 'پرتکرارترین ساعت شروع روزهای اخیر' };
+  }
+  var noneRecent = known.slice(-4);
+  if (noneRecent.length === 4 && noneRecent.every(function (d) { return d.hasOutage === false; }))
+    return { starts: [], confidence: 'low', modelVersion: PRED_MODEL,
+             basis: 'چهار روز پیاپی بدون خاموشی ثبت‌شده' };
+  return { abstain: true, reason: 'داده کافی نیست', modelVersion: PRED_MODEL };
+}
+function storePrediction(locId, targetDate, pred) {
+  var all = {};
+  try { all = JSON.parse(localStorage.getItem(PRED_KEY) || '{}'); } catch (e) {}
+  var key = locId + '|' + targetDate;
+  if (!all[key]) {
+    all[key] = { madeAt: Date.now(), modelVersion: pred.modelVersion,
+                 abstain: !!pred.abstain, starts: pred.starts || null,
+                 confidence: pred.confidence || null, basis: pred.basis || pred.reason || '' };
+    try { localStorage.setItem(PRED_KEY, JSON.stringify(all)); } catch (e) {}
+  }
+  return all[key];
+}
+function predictionForTomorrow(loc) {
+  var tt = todayTomorrow();
+  var target = apiDate(tt.tomorrow.jalali);
+  var pred = predictFor(loc.id, target);
+  storePrediction(loc.id, target, pred);
+  return { target: target, pred: pred };
+}
+function predictionLineHtml(loc) {
+  var p = predictionForTomorrow(loc).pred;
+  var txt;
+  if (p.abstain) txt = 'داده کافی نیست';
+  else if (!p.starts.length) txt = 'احتمالاً بدون خاموشی';
+  else txt = p.starts.map(function (m) { return faNum(minToTime(m)); }).join('، ') +
+    ' (تقریبی)';
+  return '<div class="predline"><span>✦ پیش‌بینی فردا</span><b>' + esc(txt) + '</b></div>';
+}
+/* ---------- feedback ---------- */
+function feedbackFor(locId, date) {
+  return (histStore.feedback[locId] || {})[date] || null;
+}
+function saveFeedback(locId, date, fb) {
+  if (!histStore.feedback[locId]) histStore.feedback[locId] = {};
+  fb.updatedAt = Date.now(); fb.source = 'user';
+  histStore.feedback[locId][date] = fb;
+  saveHist();
+}
+/* Prompt once per outage interval after probable end (+15min), only in-app. */
+function dueFeedbackPrompt() {
+  var tt = todayTomorrow();
+  var today = apiDate(tt.today.jalali);
+  var now = Date.now();
+  for (var i = 0; i < locations.length; i++) {
+    var loc = locations[i];
+    var snap = latestSnap(loc.id, today);
+    if (!snap || snap.status !== 'ok') continue;
+    for (var j = 0; j < snap.intervals.length; j++) {
+      var iv = snap.intervals[j];
+      var endEpoch = outageEpoch(tt.today.greg, iv.start) + 2 * 3600 * 1000;
+      var key = loc.id + '|' + today + '|' + iv.start;
+      if (now > endEpoch + 15 * 60000 && now < endEpoch + 36 * 3600 * 1000 &&
+          !histStore.prompts[key] && !feedbackFor(loc.id, today)) {
+        return { loc: loc, date: today, interval: iv, key: key };
+      }
+    }
+  }
+  return null;
+}
+
+
+/* ================= v1.5.0 UI: pages, nav, history, feedback ================= */
+var currentPage = 'home';
+function showPage(p) {
+  currentPage = p;
+  ['home', 'calendar', 'alerts', 'settings'].forEach(function (x) {
+    var el = document.getElementById(x + 'Page');
+    if (el) el.hidden = x !== p;
+  });
+  ['hero','cards','dashHead','homeNote'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.style.display = p === 'home' ? '' : 'none';
+  });
+  if (p === 'home' && locations.length) heroEl.style.display = 'none';
+  document.querySelectorAll('.bottomnav [data-page]').forEach(function (b) {
+    var on = b.getAttribute('data-page') === p;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-current', on ? 'page' : 'false');
+  });
+  if (p === 'calendar') renderHistoryPage();
+  if (p === 'alerts') renderAlertsPage();
+  window.scrollTo(0, 0);
+}
+function locById(id) { return locations.find(function (l) { return l.id === id; }); }
+function openHistoryFor(id) {
+  var sel = document.getElementById('historyLocation');
+  if (sel && id) sel.value = id;
+  showPage('calendar');
+}
+function renderAlertsPage() {
+  var box = document.getElementById('alertsList');
+  if (!box) return;
+  if (!locations.length) {
+    box.innerHTML = '<p class="small">هنوز موقعیتی اضافه نشده است.</p>';
+    return;
+  }
+  box.innerHTML = locations.map(function (loc) {
+    return '<div class="alertloc"><div class="alerthead"><span class="avatar sm" style="color:' +
+      avatarInk(loc.color) + ';background:' + esc(loc.color) + '">' + iconSvg(loc.icon) +
+      '</span><b>' + esc(loc.name) + '</b></div>' + notifyRowHtml(loc) + '</div>';
+  }).join('');
+  box.querySelectorAll('[data-notify]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var parts = b.getAttribute('data-notify').split(':');
+      var loc = locById(parts[0]);
+      if (!loc) return;
+      var n = normNotify(loc);
+      n[parts[1]] = !n[parts[1]];
+      save(); persistSchedule(); render(); renderAlertsPage(); scheduleNightly();
+    });
+  });
+}
+function renderHistoryPage() {
+  var sel = document.getElementById('historyLocation');
+  var chart = document.getElementById('historyChart');
+  var list = document.getElementById('historyList');
+  var predBox = document.getElementById('historyPrediction');
+  if (!sel || !chart) return;
+  var prev = sel.value;
+  sel.innerHTML = locations.map(function (l) {
+    return '<option value="' + esc(l.id) + '">' + esc(l.name) + '</option>';
+  }).join('');
+  if (prev && locById(prev)) sel.value = prev;
+  if (!locations.length) {
+    chart.innerHTML = '<p class="small">هنوز موقعیتی اضافه نشده است.</p>';
+    list.innerHTML = ''; predBox.innerHTML = '';
+    return;
+  }
+  var loc = locById(sel.value) || locations[0];
+  var series = daySeries(loc.id);
+  var tt = todayTomorrow();
+  var tomorrow = apiDate(tt.tomorrow.jalali);
+  var pred = predictFor(loc.id, tomorrow);
+  storePrediction(loc.id, tomorrow, pred);
+  var officialTomorrow = latestSnap(loc.id, tomorrow);
+  var predTxt = pred.abstain ? 'داده کافی نیست'
+    : !pred.starts.length ? 'احتمالاً بدون خاموشی'
+    : pred.starts.map(function (m) { return faNum(minToTime(m)); }).join('، ') + ' (شروع تقریبی)';
+  var confTxt = pred.abstain ? 'برای پیش‌بینی، سابقه بیشتری لازم است؛ روز بدون خاموشی هم باید صریح ثبت شود.'
+    : 'اطمینان ' + (pred.confidence === 'medium' ? 'متوسط' : 'پایین') + ' · ' + pred.basis +
+      ' · پیش‌بینی جایگزین برنامه رسمی نیست.';
+  var conflict = '';
+  if (!pred.abstain && officialTomorrow && officialTomorrow.status === 'ok') {
+    var offStarts = officialTomorrow.intervals.map(function (i) { return i.start; });
+    var predStarts = (pred.starts || []).map(minToTime);
+    if (JSON.stringify(offStarts) !== JSON.stringify(predStarts))
+      conflict = '<p class="small">برنامه رسمی فردا: <bdi>' +
+        (offStarts.length ? esc(faNum(offStarts.join('، '))) : 'خاموشی ثبت نشده') +
+        '</bdi> — هر دو نمایش داده می‌شوند و رسمی ملاک است.</p>';
+  }
+  predBox.innerHTML = '<div class="forecast"><small>✦ پیش‌بینی فردا (' +
+    esc(jalaliLabel(tomorrow)) + ')</small><h3>' + esc(predTxt) + '</h3>' +
+    '<p class="small">' + esc(confTxt) + '</p>' + conflict + '</div>';
+  var recent = series.slice(-14);
+  chart.innerHTML = recent.length ? recent.map(function (d) {
+    var snap = latestSnap(loc.id, d.date);
+    var bars = '';
+    var ivs = [];
+    var fb = feedbackFor(loc.id, d.date);
+    if (fb && fb.intervals) ivs = fb.intervals;
+    else if (snap && snap.status === 'ok') ivs = snap.intervals;
+    ivs.forEach(function (iv) {
+      var s = timeToMin(iv.start);
+      var e = iv.end ? timeToMin(iv.end) : (iv.endApprox ? timeToMin(iv.endApprox) : s + 120);
+      if (s == null) return;
+      if (e <= s) e += 1440;
+      var left = Math.min(100, s / 14.4), width = Math.min(100 - left, (e - s) / 14.4);
+      bars += '<i style="left:' + left + '%;width:' + Math.max(width, 1) + '%"></i>';
+    });
+    var dayNum = d.date.split('/')[2];
+    return '<div class="chartrow"><small>' + esc(faNum(String(+dayNum))) +
+      '</small><div class="track">' + bars + '</div></div>';
+  }).join('') : '<p class="small">هنوز سابقه‌ای ثبت نشده است؛ با هر به‌روزرسانی، برنامه رسمی اینجا ذخیره می‌شود.</p>';
+  list.innerHTML = series.slice().reverse().map(function (d) {
+    var snap = latestSnap(loc.id, d.date);
+    var fb = feedbackFor(loc.id, d.date);
+    var officialTxt = !snap ? 'داده‌ای گرفته نشده'
+      : snap.status === 'failed' ? 'دریافت ناموفق (نامشخص)'
+      : snap.status === 'unpublished' ? 'منتشر نشده بود'
+      : snap.intervals.length
+        ? snap.intervals.map(function (i) {
+            return faNum(i.start) + (i.endApprox ? ' – ' + faNum(i.endApprox) + ' (تقریبی)' : '');
+          }).join('، ')
+        : 'خاموشی ثبت نشده';
+    var actualTxt = !fb ? 'تأیید نشده'
+      : fb.type === 'none' ? 'بدون خاموشی (تأیید شما)'
+      : fb.type === 'unknown' ? 'اطلاع ندارم'
+      : fb.type === 'ongoing' ? 'هنوز ادامه دارد'
+      : (fb.intervals || []).map(function (i) {
+          return faNum(i.start) + (i.end ? ' – ' + faNum(i.end) : ' – نامشخص');
+        }).join('، ');
+    var versions = ((histStore.snapshots[loc.id] || {})[d.date] || {}).versions || [];
+    return '<div class="history-row"><b>' + esc(jalaliLabel(d.date)) + '</b>' +
+      (versions.length > 1 ? ' <span class="small">(' + faNum(versions.length) + ' نسخه برنامه)</span>' : '') +
+      '<div class="source">سامانه: <bdi>' + esc(officialTxt) + '</bdi></div>' +
+      '<div class="source">واقعی: <bdi>' + esc(actualTxt) + '</bdi></div>' +
+      '<button type="button" class="mini" data-feedback="' + esc(loc.id) + '|' + esc(d.date) + '">' +
+      (fb ? 'ویرایش نتیجه' : 'ثبت نتیجه') + '</button></div>';
+  }).join('');
+  list.querySelectorAll('[data-feedback]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var parts = b.getAttribute('data-feedback').split('|');
+      openFeedback(parts[0], parts[1]);
+    });
+  });
+}
+/* ---------- feedback dialog ---------- */
+var fbCtx = null;
+function openFeedback(locId, date, promptKey) {
+  var loc = locById(locId);
+  if (!loc) return;
+  var tt = todayTomorrow();
+  date = date || apiDate(tt.today.jalali);
+  fbCtx = { locId: locId, date: date, promptKey: promptKey || null };
+  document.getElementById('fbName').textContent = loc.name + ' · ' + jalaliLabel(date);
+  var snap = latestSnap(locId, date);
+  document.getElementById('fbOfficial').textContent = !snap
+    ? 'برای این روز پاسخ رسمی ذخیره نشده است؛ در صورت وقوع خاموشی، زمان واقعی را وارد کن.'
+    : snap.status !== 'ok' ? 'پاسخ رسمی این روز قطعی نیست (' +
+        (snap.status === 'failed' ? 'دریافت ناموفق' : 'منتشرنشده') + ').'
+    : snap.intervals.length
+      ? 'برنامه رسمی: ' + snap.intervals.map(function (i) {
+          return faNum(i.start) + ' تا حدود ' + faNum(i.endApprox) + ' (پایان تقریبی)';
+        }).join('، ')
+      : 'سامانه برای این روز خاموشی ثبت نکرده است؛ در صورت وقوع، زمان واقعی را وارد کن.';
+  var fb = feedbackFor(locId, date);
+  var typeSel = document.getElementById('fbType');
+  typeSel.value = fb ? fb.type : (snap && snap.intervals.length ? 'correct' : 'different');
+  renderFbIntervals(fb);
+  fbFields();
+  document.getElementById('feedbackDialog').showModal();
+}
+function renderFbIntervals(fb) {
+  var box = document.getElementById('fbIntervals');
+  var ivs = (fb && fb.intervals && fb.intervals.length) ? fb.intervals
+    : [{ start: '', end: '' }];
+  box.innerHTML = ivs.map(function (iv, i) {
+    return '<div class="fbiv"><label>شروع واقعی<input type="time" data-fbstart="' + i +
+      '" value="' + esc(iv.start || '') + '"></label>' +
+      '<label>پایان واقعی<input type="time" data-fbend="' + i +
+      '" value="' + esc(iv.end || '') + '"></label></div>';
+  }).join('');
+}
+function fbFields() {
+  var t = document.getElementById('fbType').value;
+  document.getElementById('fbIntervalsWrap').hidden =
+    ['none', 'unknown', 'ongoing'].indexOf(t) >= 0;
+}
+function collectFbIntervals() {
+  var starts = document.querySelectorAll('[data-fbstart]');
+  var out = [];
+  starts.forEach(function (inp, i) {
+    var endInp = document.querySelector('[data-fbend="' + i + '"]');
+    if (inp.value) out.push({ start: inp.value, end: endInp && endInp.value ? endInp.value : null });
+  });
+  return out;
+}
+function initV15() {
+  loadNativeHist();
+  /* seed history from existing cache so prediction/history start populated */
+  locations.forEach(function (loc) {
+    var entry = outageCache[loc.id];
+    if (entry && entry.list && !latestSnap(loc.id, entry.today)) {
+      recordSnapshot(loc, { list: entry.list, today: entry.today, tomorrow: entry.tomorrow }, null);
+    }
+  });
+  document.querySelectorAll('.bottomnav [data-page]').forEach(function (b) {
+    b.addEventListener('click', function () { showPage(b.getAttribute('data-page')); });
+  });
+  var addBtn = document.getElementById('addBtn');
+  if (addBtn) addBtn.addEventListener('click', function () { openMap(null); });
+  var sel = document.getElementById('historyLocation');
+  if (sel) sel.addEventListener('change', renderHistoryPage);
+  var manual = document.getElementById('manualFeedbackBtn');
+  if (manual) manual.addEventListener('click', function () {
+    var s = document.getElementById('historyLocation');
+    if (s && s.value) openFeedback(s.value);
+  });
+  var typeSel = document.getElementById('fbType');
+  if (typeSel) typeSel.addEventListener('change', fbFields);
+  var addIv = document.getElementById('fbAddInterval');
+  if (addIv) addIv.addEventListener('click', function () {
+    var cur = collectFbIntervals();
+    cur.push({ start: '', end: '' });
+    renderFbIntervals({ intervals: cur });
+  });
+  var saveBtn = document.getElementById('fbSave');
+  if (saveBtn) saveBtn.addEventListener('click', function () {
+    if (!fbCtx) return;
+    var type = document.getElementById('fbType').value;
+    var ivs = ['correct', 'different'].indexOf(type) >= 0 ? collectFbIntervals() : [];
+    if (['correct', 'different'].indexOf(type) >= 0 && !ivs.length) {
+      toast('ساعت شروع واقعی را وارد کن.'); return;
+    }
+    for (var i = 0; i < ivs.length; i++) {
+      if (ivs[i].end && timeToMin(ivs[i].end) === timeToMin(ivs[i].start)) {
+        toast('پایان نمی‌تواند برابر شروع باشد.'); return;
+      }
+    }
+    saveFeedback(fbCtx.locId, fbCtx.date,
+      { type: type, intervals: ivs, confirmedNoOutage: type === 'none',
+        unknown: type === 'unknown', ongoing: type === 'ongoing' });
+    if (fbCtx.promptKey) { histStore.prompts[fbCtx.promptKey] = Date.now(); saveHist(); }
+    document.getElementById('feedbackDialog').close();
+    toast('نتیجه واقعی ذخیره شد.');
+    render(); renderHistoryPage();
+  });
+  var laterBtn = document.getElementById('fbLater');
+  if (laterBtn) laterBtn.addEventListener('click', function () {
+    if (fbCtx && fbCtx.promptKey) {
+      histStore.prompts[fbCtx.promptKey] = Date.now(); saveHist();
+    }
+    document.getElementById('feedbackDialog').close();
+  });
+  /* prediction opt-in toggle (default off) */
+  var predToggle = document.getElementById('predNotifyToggle');
+  if (predToggle) {
+    predToggle.checked = !!settings.predNotify;
+    predToggle.addEventListener('change', function () {
+      settings.predNotify = predToggle.checked;
+      saveSettings();
+      toast(predToggle.checked ? 'اعلان پیش‌بینی فعال شد.' : 'اعلان پیش‌بینی غیرفعال شد.');
+    });
+  }
+  /* feedback prompt check shortly after open, once per interval */
+  setTimeout(function () {
+    var due = dueFeedbackPrompt();
+    if (due) openFeedback(due.loc.id, due.date, due.key);
+  }, 2500);
+}
+
+
+var menuLocId = null;
+function openCardMenu(id) {
+  var loc = locById(id);
+  if (!loc) return;
+  menuLocId = id;
+  document.getElementById('menuTitle').textContent = loc.name;
+  var st = state[id];
+  document.getElementById('menuDetail').textContent =
+    (loc.pgds ? 'فیدر: ' + loc.pgds + ' · ' : '') +
+    (st && st.fetchedAt ? 'آخرین به‌روزرسانی: ' + fetchedLabel(st.fetchedAt) : 'هنوز به‌روزرسانی نشده');
+  var del = document.getElementById('menuDelete');
+  del.textContent = 'حذف موقعیت'; delete del.dataset.armed;
+  document.getElementById('cardMenuDialog').showModal();
+}
+function initCardMenu() {
+  document.getElementById('menuEdit').addEventListener('click', function () {
+    var loc = locById(menuLocId);
+    document.getElementById('cardMenuDialog').close();
+    if (loc) openForm(loc, { lat: loc.lat, lng: loc.lng });
+  });
+  document.getElementById('menuUp').addEventListener('click', function () {
+    moveLocation(menuLocId, -1);
+  });
+  document.getElementById('menuDown').addEventListener('click', function () {
+    moveLocation(menuLocId, 1);
+  });
+  document.getElementById('menuDelete').addEventListener('click', function () {
+    var loc = locById(menuLocId);
+    if (!loc) return;
+    var btn = document.getElementById('menuDelete');
+    if (btn.dataset.armed) {
+      locations = locations.filter(function (l) { return l.id !== loc.id; });
+      delete state[loc.id]; clearCache(loc.id); save(); persistSchedule();
+      document.getElementById('cardMenuDialog').close();
+      render(); toast('موقعیت «' + loc.name + '» حذف شد.');
+    } else {
+      btn.dataset.armed = '1';
+      btn.textContent = 'برای حذف «' + loc.name + '» دوباره بزن';
+    }
+  });
+}
+
 /* ---------- init ---------- */
 applyTheme();
 tickClock();
@@ -1707,6 +2410,9 @@ syncSettingsUi();
 loadCacheIntoState();
 mergeNativeCache();
 mirrorNative();
+(function(){var box=document.getElementById('settingsBox');var panel=document.getElementById('settingsPagePanel');if(box&&panel){panel.appendChild(box);box.classList.add('open');box.style.position='static';box.style.boxShadow='none';}})();
+initV15();
+initCardMenu();
 render();
 persistSchedule();
 scheduleNightly();
