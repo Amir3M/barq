@@ -122,9 +122,10 @@ public class MainActivity extends Activity {
         Scheduler.scheduleAll(this);
     }
 
-    /** Status bar stays visible, colored like the app background
-     *  (dark #0c0c0e / light #f5f5f3) with contrasting icons.
-     *  The custom centered date/time pill is drawn by the UI below it. */
+    /** Status bar is fully hidden (immersive); swiping from the top edge
+     *  reveals it transiently and it hides itself again. Theme changes via
+     *  the setStatusBar bridge only update colors, never unhide it.
+     *  The custom centered date/time pill is drawn by the UI at the top. */
     private void applyStatusBar() {
         int bg = statusDark ? Color.parseColor("#0c0c0e") : Color.parseColor("#f5f5f3");
         getWindow().setStatusBarColor(bg);
@@ -133,14 +134,21 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = getWindow().getInsetsController();
             if (c != null) {
-                c.show(WindowInsets.Type.statusBars());
+                c.setSystemBarsBehavior(
+                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
                 c.setSystemBarsAppearance(
                         statusDark ? 0 : WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
                         WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+                c.hide(WindowInsets.Type.statusBars());
             }
-        } else if (Build.VERSION.SDK_INT >= 23) {
-            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
-            if (!statusDark) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        } else {
+            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+            if (!statusDark && Build.VERSION.SDK_INT >= 23) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            }
             getWindow().getDecorView().setSystemUiVisibility(flags);
         }
     }
