@@ -473,7 +473,7 @@ select,input[type=time]{background:var(--surface2);color:var(--ink);border:1px s
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.5.0';
+var CURRENT_VERSION = '1.5.1';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
@@ -1038,7 +1038,7 @@ function moveLocation(id, dir) {
 function bindDragHandles() {
   cardsEl.querySelectorAll('[data-drag]').forEach(function (btn) {
     var id = btn.getAttribute('data-drag');
-    btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if(!dragState) openCardMenu(id); });
+    btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation();  });
     btn.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowUp') { e.preventDefault(); moveLocation(id, -1); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); moveLocation(id, 1); }
