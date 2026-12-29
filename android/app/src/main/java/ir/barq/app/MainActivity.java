@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Looper;
 import android.view.View;
 import android.view.WindowInsets;
@@ -57,7 +58,12 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
 
+        statusDark = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        applyStatusBar();
         webView = new WebView(this);
+        webView.setBackgroundColor(statusDark
+                ? Color.parseColor("#0c0c0e") : Color.parseColor("#f5f5f3"));
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -114,8 +120,6 @@ public class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new Bridge(), "BarqNative");
         setContentView(webView);
-        statusDark = (getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         applyStatusBar();
         webView.loadUrl("file:///android_asset/index.html");
 
@@ -128,10 +132,19 @@ public class MainActivity extends Activity {
      *  The custom centered date/time pill is drawn by the UI at the top. */
     private void applyStatusBar() {
         int bg = statusDark ? Color.parseColor("#0c0c0e") : Color.parseColor("#f5f5f3");
+        // Every layer behind/around the page uses the app background so the
+        // hidden-status-bar area is never a black strip.
+        getWindow().setBackgroundDrawable(new ColorDrawable(bg));
+        getWindow().getDecorView().setBackgroundColor(bg);
+        View content = getWindow().findViewById(android.R.id.content);
+        if (content != null) content.setBackgroundColor(bg);
+        if (webView != null) webView.setBackgroundColor(bg);
         getWindow().setStatusBarColor(bg);
         getWindow().setNavigationBarColor(
                 statusDark ? Color.parseColor("#101115") : Color.parseColor("#e9e9e6"));
         if (Build.VERSION.SDK_INT >= 30) {
+            // Let content draw into the status-bar area (page bg fills it).
+            getWindow().setDecorFitsSystemWindows(false);
             WindowInsetsController c = getWindow().getInsetsController();
             if (c != null) {
                 c.setSystemBarsBehavior(
