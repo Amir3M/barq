@@ -387,6 +387,25 @@ button.mini{min-height:48px;padding:8px 18px;border-radius:999px;font-size:14px}
 #themeChips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #themeChips .hourchip{width:100%;min-width:0;min-height:48px;padding:8px 6px;font-size:14.5px}
 @media(max-width:360px){.bottomnav button{font-size:11px;padding:0}#hourChips .hourchip{font-size:12.5px}}
+
+/* ===== v1.6.3: nav/header icon contrast (dark active icon was yellow-on-yellow) ===== */
+html[data-theme="dark"] .bottomnav button{color:#c9c9d1}
+html[data-theme="dark"] .bottomnav button svg{color:#c9c9d1;stroke:currentColor;opacity:1}
+html[data-theme="dark"] .bottomnav button .navlabel{color:#c9c9d1}
+html[data-theme="dark"] .bottomnav button.active{background:#FFD600;color:#141414}
+html[data-theme="dark"] .bottomnav button.active svg{color:#141414;stroke:currentColor;opacity:1}
+html[data-theme="dark"] .bottomnav button.active .navlabel{color:#141414}
+html[data-theme="light"] .bottomnav button{color:#55555e}
+html[data-theme="light"] .bottomnav button svg{color:#55555e;stroke:currentColor;opacity:1}
+html[data-theme="light"] .bottomnav button .navlabel{color:#55555e}
+html[data-theme="light"] .bottomnav button.active{background:#FFD600;color:#141414}
+html[data-theme="light"] .bottomnav button.active svg{color:#141414;stroke:currentColor;opacity:1}
+html[data-theme="light"] .bottomnav button.active .navlabel{color:#141414}
+.topbar .iconbtn{color:var(--ink)}
+.topbar .iconbtn svg{stroke:currentColor;opacity:1}
+html[data-theme="dark"] .topbar #themeBtn{color:#f4f4f5}
+html[data-theme="dark"] .topbar #notifyBtn[aria-pressed="false"]{color:#f4f4f5}
+.topbar #notifyBtn[aria-pressed="true"]{color:#141414}
 </style>
 </head>
 <body>
@@ -579,7 +598,7 @@ button.mini{min-height:48px;padding:8px 18px;border-radius:999px;font-size:14px}
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.6.2';
+var CURRENT_VERSION = '1.6.3';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
