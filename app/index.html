@@ -598,7 +598,7 @@ html[data-theme="dark"] .topbar #notifyBtn[aria-pressed="false"]{color:#f4f4f5}
 'use strict';
 /* ---------- constants ---------- */
 var API = 'https://khamooshi.maztozi.ir/api';
-var CURRENT_VERSION = '1.6.3';
+var CURRENT_VERSION = '1.6.4';
 var UPDATE_API = 'https://api.github.com/repos/Amir3M/barq/releases/latest';
 var RELEASE_PAGE = 'https://github.com/Amir3M/barq/releases/latest';
 var LS_KEY = 'barq.locations.v1';
@@ -1836,7 +1836,11 @@ function checkForUpdate(manual) {
   if (manual) { btn.disabled = true; setUpdateStatus('در حال بررسی…'); }
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
   var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
-  return fetch(UPDATE_API, {
+  /* no-store + cache-buster: GitHub sends Cache-Control max-age=60 and the
+     WebView HTTP cache otherwise replays the previous release, making a
+     manual check right after a release wrongly say «به‌روز است». */
+  return fetch(UPDATE_API + '?t=' + Date.now(), {
+    cache: 'no-store',
     headers: { 'Accept': 'application/vnd.github+json' },
     signal: ctrl ? ctrl.signal : undefined
   }).then(function (res) {
@@ -1855,13 +1859,29 @@ function checkForUpdate(manual) {
     };
     var newer = versionNewer(version, CURRENT_VERSION);
     showUpdateBanner(!!manual);
-    if (manual) setUpdateStatus(newer
-      ? 'نسخه جدید ' + faNum(version) + ' منتشر شده است.'
-      : 'برنامه به‌روز است.');
+    if (manual) {
+      if (newer && !pickUpdateAsset() && /Android/i.test(navigator.userAgent || '')) {
+        setUpdateStatus('نسخه جدید ' + faNum(version) +
+          ' منتشر شده ولی فایلش هنوز آماده نیست؛ چند دقیقه دیگر دوباره بررسی کن.');
+      } else if (newer) {
+        setUpdateStatus('نسخه جدید ' + faNum(version) +
+          ' منتشر شده است؛ از بنر بالای صفحه نصبش کن.');
+      } else {
+        setUpdateStatus('برنامه به‌روز است. (آخرین نسخه: ' + faNum(version) + ')');
+      }
+    }
     return latestRelease;
-  }).catch(function () {
+  }).catch(function (err) {
     if (timer) clearTimeout(timer);
-    if (manual) setUpdateStatus('بررسی ممکن نشد.');
+    /* Never claim «به‌روز است» on failure: say it failed, why, and to retry. */
+    if (manual) {
+      var why = (err && err.name === 'AbortError') ? 'پاسخی نیامد (قطع وقت)'
+        : (err && /http 403|http 429/.test(err.message || ''))
+          ? 'محدودیت موقت گیت‌هاب'
+        : (err && /^http /.test(err.message || '')) ? 'خطای سرور (' + faNum(err.message.slice(5)) + ')'
+        : 'اتصال برقرار نشد';
+      setUpdateStatus('بررسی ممکن نشد: ' + why + '. دوباره تلاش کن.');
+    }
     return null; /* silent otherwise: never a scary error */
   }).then(function (r) {
     updateChecking = false;
